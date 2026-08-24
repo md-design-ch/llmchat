@@ -1,0 +1,18 @@
+parameters:
+  app.upload_dir: '%env(resolve:UPLOAD_DIR)%'
+  app.llama_base_url: '%env(LLAMA_BASE_URL)%'
+  app.llama_model: '%env(LLAMA_MODEL)%'
+  app.rag_base_url: '%env(RAG_BASE_URL)%'
+  app.system_prompt: '%env(SYSTEM_PROMPT)%'
+
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    bind:
+      $uploadDir: '%app.upload_dir%'
+      $llamaBaseUrl: '%app.llama_base_url%'
+      $llamaModel: '%app.llama_model%'
+      $ragBaseUrl: '%app.rag_base_url%'
+      $systemPrompt: '%app.system_prompt%'
+  App\: { resource: '../src/' }

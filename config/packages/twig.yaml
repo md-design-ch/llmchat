@@ -1,0 +1,5 @@
+twig:
+  file_name_pattern: '*.twig'
+  globals: { app_name: 'Study Chat' }
+when@test:
+  twig: { strict_variables: true }

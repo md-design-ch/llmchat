@@ -1,0 +1,13 @@
+services:
+  app:
+    environment:
+      APP_ENV: dev
+      APP_DEBUG: 1
+      RUN_MIGRATIONS: 1
+    volumes:
+      - .:/app
+      - dev_vendor:/app/vendor
+      - ./docker/php/development.ini:/usr/local/etc/php/conf.d/zz-development.ini:ro
+
+volumes:
+  dev_vendor:

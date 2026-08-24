@@ -1,0 +1,21 @@
+security:
+  password_hashers:
+    App\Entity\User: { algorithm: auto }
+  providers:
+    users:
+      entity: { class: App\Entity\User, property: username }
+  firewalls:
+    dev: { pattern: ^/(_(profiler|wdt)|css|images|js)/, security: false }
+    main:
+      lazy: true
+      provider: users
+      form_login:
+        login_path: app_login
+        check_path: app_login
+        enable_csrf: true
+        default_target_path: chat_index
+      logout: { path: app_logout, target: app_login, enable_csrf: true }
+      login_throttling: { max_attempts: 5, interval: '1 minute' }
+  access_control:
+    - { path: ^/chat/login$, roles: PUBLIC_ACCESS }
+    - { path: ^/chat, roles: ROLE_USER }

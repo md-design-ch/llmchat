@@ -1,0 +1,31 @@
+# Add this inside the existing `server { ... }` block for mdsolutions.swiss.
+# Put it BEFORE a generic `location /` and any generic PHP location.
+# The Symfony app shares the external `nginx-proxy` Docker network as `llmchat_app`.
+
+client_max_body_size 105m;
+
+location = /chat {
+    include fastcgi_params;
+    fastcgi_param SCRIPT_FILENAME /app/public/index.php;
+    fastcgi_param SCRIPT_NAME /index.php;
+    fastcgi_param DOCUMENT_ROOT /app/public;
+    fastcgi_param HTTPS on;
+    fastcgi_param HTTP_PROXY "";
+    fastcgi_read_timeout 900s;
+    fastcgi_buffering off;
+    set $chat_upstream llmchat_app;
+    fastcgi_pass $chat_upstream:9000;
+}
+
+location ^~ /chat/ {
+    include fastcgi_params;
+    fastcgi_param SCRIPT_FILENAME /app/public/index.php;
+    fastcgi_param SCRIPT_NAME /index.php;
+    fastcgi_param DOCUMENT_ROOT /app/public;
+    fastcgi_param HTTPS on;
+    fastcgi_param HTTP_PROXY "";
+    fastcgi_read_timeout 900s;
+    fastcgi_buffering off;
+    set $chat_upstream llmchat_app;
+    fastcgi_pass $chat_upstream:9000;
+}

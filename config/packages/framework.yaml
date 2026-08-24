@@ -1,0 +1,10 @@
+framework:
+  secret: '%env(APP_SECRET)%'
+  csrf_protection: true
+  http_method_override: false
+  session:
+    cookie_secure: auto
+    cookie_samesite: lax
+    cookie_path: /chat
+  php_errors: { log: true }
+  router: { utf8: true }
