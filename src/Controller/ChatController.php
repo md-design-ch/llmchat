@@ -43,18 +43,65 @@ class ChatController extends AbstractController
         if (!is_array($payload) || !$this->isCsrfTokenValid('chat-message', (string) ($payload['_token'] ?? ''))) return new JsonResponse(['error' => 'Invalid request token'], 403);
         $prompt = trim((string) ($payload['message'] ?? ''));
         if ($prompt === '' || mb_strlen($prompt) > 12000) return new JsonResponse(['error' => 'Message must contain 1–12,000 characters.'], 422);
-        $sources = $rag->search($prompt, (int) $user->getId());
+        // Naming a book in the question wins over whatever the conversation was last about,
+        // so "explain chapter 3 in Krcmar" switches books mid-conversation.
+        $preferredDocumentId = null;
+        foreach ($em->getRepository(\App\Entity\Document::class)->findBy(['owner' => $user, 'status' => 'ready']) as $document) {
+            foreach ([$document->getDisplayName(), $document->getBookTitle()] as $alias) {
+                if ($alias !== null && mb_strlen($alias) >= 3 && mb_stripos($prompt, $alias) !== false) {
+                    $preferredDocumentId = (int) $document->getId();
+                    break 2;
+                }
+            }
+        }
+        foreach ($preferredDocumentId !== null ? [] : array_reverse($conversation->getMessages()->toArray()) as $previousMessage) {
+            foreach ($previousMessage->getSources() ?? [] as $source) {
+                if (isset($source['document_id'])) {
+                    $preferredDocumentId = (int) $source['document_id'];
+                    break 2;
+                }
+            }
+        }
         $userMessage = new Message($conversation, 'user', $prompt);
         if ($conversation->getMessages()->isEmpty()) $conversation->setTitle($prompt);
         $conversation->touch(); $em->persist($userMessage); $em->flush();
         $history = [];
         foreach (array_slice($conversation->getMessages()->toArray(), -20) as $message) $history[] = ['role' => $message->getRole(), 'content' => $message->getContent()];
-        return new StreamedResponse(function () use ($llama, $history, $sources, $conversation, $em): void {
+        $userId = (int) $user->getId();
+        $thinking = array_key_exists('thinking', $payload) ? (bool) $payload['thinking'] : null;
+
+        // Retrieval runs inside the stream so the browser gets progress immediately; searching a
+        // large book first would otherwise leave the chat blank for seconds with nothing to show.
+        return new StreamedResponse(function () use ($rag, $llama, $history, $conversation, $em, $prompt, $userId, $preferredDocumentId, $thinking): void {
+            $emit = static function (array $event): void {
+                echo json_encode($event, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE)."\n";
+                if (ob_get_level()) ob_flush();
+                flush();
+            };
+
+            $emit(['type' => 'status', 'text' => 'Searching your library…']);
+            $sources = $rag->search($prompt, $userId, 6, $preferredDocumentId);
+            $emit(['type' => 'status', 'text' => $rag->describeSources($sources)]);
+            $emit(['type' => 'status', 'text' => 'Reading the passages and drafting an answer…']);
+
             $answer = '';
             try {
-                foreach ($llama->stream($history, $sources) as $text) { $answer .= $text; echo $text; if (ob_get_level()) ob_flush(); flush(); }
-                if ($answer !== '') { $em->persist(new Message($conversation, 'assistant', $answer, $sources)); $conversation->touch(); $em->flush(); }
-            } catch (\Throwable $e) { echo "\n\n[Model connection failed: ".$e->getMessage().']'; }
-        }, 200, ['Content-Type' => 'text/plain; charset=utf-8', 'Cache-Control' => 'no-cache, no-transform', 'X-Accel-Buffering' => 'no']);
+                foreach ($llama->stream($history, $sources, $thinking) as $event) {
+                    if ($event['type'] === 'delta') {
+                        $answer .= $event['text'];
+                    }
+                    $emit($event);
+                }
+                if ($answer !== '') {
+                    $em->persist(new Message($conversation, 'assistant', $answer, $sources));
+                    $conversation->touch();
+                    $em->flush();
+                }
+            } catch (\Throwable $e) {
+                $emit(['type' => 'error', 'text' => 'Model connection failed: '.$e->getMessage()]);
+            }
+
+            $emit(['type' => 'done']);
+        }, 200, ['Content-Type' => 'application/x-ndjson; charset=utf-8', 'Cache-Control' => 'no-cache, no-transform', 'X-Accel-Buffering' => 'no']);
     }
 }

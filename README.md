@@ -7,13 +7,14 @@ PHP 8.5 / Symfony 7.4 LTS frontend for a private llama.cpp instance, with userna
 ```text
 Browser → existing Hetzner nginx (/chat) → Symfony PHP-FPM (`llmchat_app:9000`)
                                       ├→ PostgreSQL + pgvector
-                                      ├→ RAG worker (127.0.0.1:8090)
+                                      ├→ PostgreSQL Messenger queue → background worker
+                                      │                              └→ RAG API (127.0.0.1:8090)
                                       └→ Tailscale private network
                                                    ↓ encrypted WireGuard transport
                                         Windows `llama-pc` → llama.cpp :8080
 ```
 
-No Mercure hub is needed: Symfony streams each llama.cpp response directly to the initiating browser. This avoids another public service and preserves back-pressure. Mercure would be useful later for background-ingestion status or multi-device conversation updates.
+No Mercure hub is needed: Symfony streams each llama.cpp response directly to the initiating browser. PDF uploads are persisted and queued in PostgreSQL, then processed by a separate Messenger worker with retries and a failure queue. The library page refreshes while jobs are queued or processing.
 
 ## 1. Deploy on Hetzner
 
@@ -26,19 +27,19 @@ sudo mkdir -p /opt/study-chat
 sudo chown "$USER":"$USER" /opt/study-chat
 # copy/clone this repository into /opt/study-chat
 cd /opt/study-chat
-cp .env.local.example .env.local
-chmod 600 .env.local
+cp .env.example .env
+chmod 600 .env
 ```
 
-Generate each secret independently (`openssl rand -hex 32`) and edit `.env.local`. Then:
+Generate each secret independently (`openssl rand -hex 32`) and edit `.env`. Then:
 
 ```bash
-docker compose --env-file .env.local build
-docker compose --env-file .env.local up -d database rag
+docker compose build
+docker compose up -d database rag
 # First RAG start downloads about 1 GB of model weights; watch until ready:
-docker compose --env-file .env.local logs -f rag
-docker compose --env-file .env.local up -d app
-docker compose --env-file .env.local exec app php bin/console app:create-user yourname
+docker compose logs -f rag
+docker compose up -d fpm worker
+docker compose exec fpm php bin/console app:create-user yourname
 ```
 
 The PHP-FPM entrypoint waits for PostgreSQL, runs pending migrations, clears and warms the production cache, then starts FPM. These match Symfony's documented deployment tasks. Set `RUN_MIGRATIONS=0` only when migrations are handled by a separate release job. The create-user command prompts invisibly for a password. A password argument is supported for automation but is discouraged because shell history and process listings can expose it.
@@ -46,7 +47,7 @@ The PHP-FPM entrypoint waits for PostgreSQL, runs pending migrations, clears and
 For local development, overlay the development Compose file. It bind-mounts the source, installs all Composer dependencies into a named volume, enables timestamp-aware OPcache and debug mode, and runs migrations before FPM:
 
 ```bash
-docker compose --env-file .env.local.example -f compose.yaml -f compose.dev.yaml up --build
+docker compose -f compose.yaml -f compose.dev.yaml up --build
 ```
 
 Production uses `APP_ENV=prod`, optimized dependencies built into the image, and non-validating OPcache. Development uses `APP_ENV=dev` and clears cache without warming it. Both modes use `docker/php/entrypoint.sh`; neither starts PHP's built-in web server.
@@ -82,7 +83,7 @@ tailscale ping llama-pc
 getent hosts llama-pc
 ```
 
-Tailscale assigns stable `100.x.y.z` addresses and stable MagicDNS names. Because the PHP process runs on a Docker bridge where host split-DNS behavior varies, use the stable numeric address: replace `WINDOWS_TAILSCALE_IP` in `.env.local` with the output of this PowerShell command:
+Tailscale assigns stable `100.x.y.z` addresses and stable MagicDNS names. Because the PHP process runs on a Docker bridge where host split-DNS behavior varies, use the stable numeric address: replace `WINDOWS_TAILSCALE_IP` in `.env` with the output of this PowerShell command:
 
 ```powershell
 tailscale ip -4
@@ -129,18 +130,23 @@ For each PDF page the worker:
 4. renders, classifies, and OCRs a full page when it appears scanned;
 5. embeds the resulting text and visual descriptions with multilingual MiniLM into 384-dimensional pgvector rows.
 
-Retrieval is filtered by the logged-in user ID. The six closest chunks are injected into the system context with document title, page, and material type. Original PDFs live in a private Docker volume and are not web-addressable.
+Retrieval is filtered by the logged-in user ID. Ordinary questions receive the six closest chunks; explicit ranges such as “pages 1–20” receive ordered context for every requested PDF page. Original PDFs live in a private Docker volume and are not web-addressable.
+
+Books can be deleted from the library. Deletion is owner-checked and CSRF-protected, and removes the document row, all pgvector chunks, and the private uploaded PDF. Deleting a queued book is safe; its pending worker message is acknowledged without processing.
 
 For another book language, add its Debian Tesseract package to `rag/Dockerfile`, add its language code to `OCR_LANGUAGES`, and rebuild `rag`. For handwritten notes or highly specialized diagrams, a vision-capable captioning model is the recommended next upgrade; CLIP classification plus OCR is deterministic and local but does not fully explain arbitrary diagrams.
 
 ## Operations
 
 ```bash
-docker compose --env-file .env.local ps
-docker compose --env-file .env.local logs --tail=100 app rag database
+docker compose ps
+docker compose logs --tail=100 fpm worker rag database
 curl http://127.0.0.1:8090/health
 curl http://<WINDOWS_TAILSCALE_IP>:8080/health
-docker compose --env-file .env.local exec app php bin/console app:create-user another-user
+docker compose exec fpm php bin/console app:create-user another-user
+docker compose exec fpm php bin/console app:retry-document DOCUMENT_ID
+docker compose exec fpm php bin/console messenger:failed:show
+docker compose exec fpm php bin/console messenger:failed:retry --force
 ```
 
 Back up both the PostgreSQL database and the `uploads` volume. Database backups alone preserve embeddings and chat history, but not the original books.

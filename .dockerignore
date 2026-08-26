@@ -1,5 +1,6 @@
 .git
 .env.local
+*.pdf
 vendor
 var/cache
 var/log

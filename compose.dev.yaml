@@ -1,5 +1,5 @@
 services:
-  app:
+  fpm:
     environment:
       APP_ENV: dev
       APP_DEBUG: 1

@@ -12,6 +12,10 @@ class Document
     #[ORM\Column(length: 255)] private string $storedName;
     #[ORM\Column(length: 32)] private string $status = 'queued';
     #[ORM\Column(type: 'text', nullable: true)] private ?string $error = null;
+    #[ORM\Column(length: 120, nullable: true)] private ?string $displayName = null;
+    #[ORM\Column(length: 500, nullable: true)] private ?string $bookTitle = null;
+    /** The cover bytes live in an unmapped column; they are streamed by CoverController, never hydrated. */
+    #[ORM\Column(length: 64, nullable: true)] private ?string $coverMime = null;
     #[ORM\Column] private \DateTimeImmutable $createdAt;
     public function __construct(User $owner, string $originalName, string $storedName) { $this->owner = $owner; $this->originalName = $originalName; $this->storedName = $storedName; $this->createdAt = new \DateTimeImmutable(); }
     public function getId(): ?int { return $this->id; }
@@ -22,5 +26,13 @@ class Document
     public function setStatus(string $status): self { $this->status = $status; return $this; }
     public function getError(): ?string { return $this->error; }
     public function setError(?string $error): self { $this->error = $error; return $this; }
+    public function getDisplayName(): ?string { return $this->displayName; }
+    public function setDisplayName(?string $displayName): self { $this->displayName = $displayName; return $this; }
+    public function getBookTitle(): ?string { return $this->bookTitle; }
+    public function setBookTitle(?string $bookTitle): self { $this->bookTitle = $bookTitle; return $this; }
+    public function getCoverMime(): ?string { return $this->coverMime; }
+    public function hasCover(): bool { return $this->coverMime !== null; }
+    /** What to call this book in lists and in chat: the user's name, else the printed title, else the filename. */
+    public function getLabel(): string { return $this->displayName ?? $this->bookTitle ?? $this->originalName; }
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
 }

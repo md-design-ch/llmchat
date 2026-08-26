@@ -1,13 +1,216 @@
 {% extends 'base.html.twig' %}
 {% block heading %}{{ conversation ? conversation.title : 'Conversations' }}{% endblock %}
-{% block styles %}<style>.chat-layout{height:calc(100vh - 62px);display:flex;flex-direction:column}.messages{flex:1;overflow:auto;padding:28px max(20px,calc((100% - 800px)/2))}.message{margin:0 0 22px}.message .role{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:5px}.message .bubble{white-space:pre-wrap}.message.user .bubble{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 15px}.composer{border-top:1px solid var(--line);padding:16px max(20px,calc((100% - 800px)/2));display:flex;gap:10px}.composer textarea{resize:none;min-height:48px;max-height:180px}.composer button{align-self:flex-end;height:48px}.empty{height:100%;display:grid;place-items:center;text-align:center}.conversation-list{display:grid;gap:8px}.conversation-row{display:flex;justify-content:space-between;background:var(--panel);border:1px solid var(--line);padding:14px;border-radius:10px}</style>{% endblock %}
+{% block styles %}
+<style>
+  .chat-layout{height:calc(100vh - var(--topbar));height:calc(100dvh - var(--topbar));display:flex;flex-direction:column}.messages{flex:1;overflow:auto;overscroll-behavior:contain;padding:36px max(24px,calc((100% - 820px)/2));scrollbar-color:var(--line-strong) transparent}.message{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;margin:0 0 28px}.message-avatar{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:var(--surface);font-size:11px;font-weight:800}.message.assistant .message-avatar{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}.message-content{min-width:0;padding-top:4px}.message .role{margin-bottom:5px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}.message .bubble{white-space:pre-wrap;overflow-wrap:anywhere}.message.user .message-content{padding:13px 16px;border:1px solid var(--line);border-radius:0 var(--radius-md) var(--radius-md) var(--radius-md);background:var(--surface)}.message.user .role{color:var(--text)}
+  .composer-wrap{padding:14px max(20px,calc((100% - 840px)/2)) 18px;background:linear-gradient(to top,var(--bg) 78%,transparent)}.composer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;padding:8px 8px 8px 15px;border:1px solid var(--line-strong);border-radius:20px;background:var(--panel);box-shadow:var(--shadow);backdrop-filter:blur(18px)}.composer textarea{min-height:48px;max-height:180px;padding:12px 0;border:0;border-radius:0;background:transparent;box-shadow:none;resize:none}.composer textarea:focus{box-shadow:none}.composer button{width:48px;height:48px;min-height:48px;padding:0;border-radius:15px}.composer-hint{margin:7px 0 0;color:var(--muted-soft);font-size:11px;text-align:center}.empty{height:100%;display:grid;place-items:center;text-align:center}.empty-card{max-width:520px;padding:34px;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--panel);box-shadow:var(--shadow)}.empty-symbol{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 18px;border:1px solid var(--line-strong);border-radius:50%;background:var(--surface);font-size:19px}.empty h1{margin:0 0 10px}.empty p{margin:0}
+  .conversation-header{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:28px}.conversation-header h1{margin:4px 0 0}.conversation-list{display:grid;gap:10px}.conversation-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px;min-height:72px;padding:14px 18px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--panel);transition:transform 150ms ease,border-color 150ms ease,background 150ms ease}.conversation-row:hover{transform:translateY(-1px);border-color:var(--line-strong);background:color-mix(in srgb,var(--panel) 84%,var(--surface-hover))}.conversation-title{overflow:hidden;font-weight:700;text-overflow:ellipsis;white-space:nowrap}.conversation-date{font-size:12px;white-space:nowrap}
+  @media(max-width:760px){.chat-layout{height:calc(100dvh - var(--topbar) - env(safe-area-inset-top) - 84px)}.messages{padding:24px 16px}.message{grid-template-columns:30px minmax(0,1fr);gap:9px;margin-bottom:22px}.message-avatar{width:30px;height:30px}.message.user .message-content{padding:11px 13px}.composer-wrap{padding:8px 10px 10px}.composer{border-radius:18px;padding-left:13px}.composer-hint{display:none}.empty-card{padding:26px 20px;border-radius:20px}.conversation-header{align-items:start}.conversation-header .button{display:none}.conversation-row{min-height:68px;padding:13px 14px;gap:10px}.conversation-date{font-size:11px}}
+
+  .bubble figure{margin:14px 0}
+  .bubble figure img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .bubble figure figcaption{margin-top:6px;font-size:13px;color:var(--muted)}
+  .status{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px;margin-bottom:9px}
+  .status .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;animation:pulse 1.15s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.25;transform:scale(.75)}50%{opacity:1;transform:scale(1.15)}}
+  @media(prefers-reduced-motion:reduce){.status .dot{animation:none;opacity:.85}}
+  .thinking{margin:0 0 11px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:9px 13px}
+  .thinking summary{cursor:pointer;color:var(--muted);font-size:13px;user-select:none}
+  .thinking .thinking-body{margin-top:9px;white-space:pre-wrap;color:var(--muted);font-size:13.5px;line-height:1.5;max-height:260px;overflow:auto}
+
+  .bubble.rich{white-space:normal}
+  .bubble.rich > :first-child{margin-top:0}
+  .bubble.rich > :last-child{margin-bottom:0}
+  .bubble.rich p{margin:0 0 10px}
+  .bubble.rich p:empty{display:none}
+  .bubble.rich h3{font-size:16px;margin:18px 0 8px}
+  .bubble.rich h4{font-size:14.5px;margin:15px 0 7px}
+  .bubble.rich ul,.bubble.rich ol{margin:0 0 10px;padding-left:22px}
+  .bubble.rich li{margin:3px 0}
+  .bubble.rich code{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:13px}
+  .bubble.rich pre{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 13px;overflow-x:auto;margin:0 0 10px}
+  .bubble.rich pre code{background:none;border:0;padding:0}
+  .bubble.rich blockquote{margin:0 0 10px;padding:2px 0 2px 13px;border-left:3px solid var(--line);color:var(--muted)}
+  .bubble.rich table{border-collapse:collapse;margin:0 0 10px;font-size:13.5px;display:block;overflow-x:auto}
+  .bubble.rich th,.bubble.rich td{border:1px solid var(--line);padding:6px 9px;text-align:left}
+  .bubble.rich hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+
+  .composer-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:7px}
+  .composer-meta .composer-hint{margin:0}
+  .think-toggle{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none;color:var(--muted-soft,var(--muted));font-size:12px}
+  .think-toggle input{position:absolute;opacity:0;width:0;height:0}
+  .think-track{width:30px;height:17px;border-radius:99px;background:var(--panel2);border:1px solid var(--line-strong,var(--line));position:relative;transition:background .16s,border-color .16s;flex:none}
+  .think-track::after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:var(--muted);transition:transform .16s,background .16s}
+  .think-toggle input:checked + .think-track{background:color-mix(in srgb,var(--accent) 30%,transparent);border-color:var(--accent)}
+  .think-toggle input:checked + .think-track::after{transform:translateX(13px);background:var(--accent)}
+  .think-toggle input:focus-visible + .think-track{outline:2px solid var(--accent);outline-offset:2px}
+  .think-toggle input:checked ~ .think-label{color:var(--text)}
+</style>
+{% endblock %}
 {% block body %}
-{% if conversation %}<section class="chat-layout"><div id="messages" class="messages">{% if conversation.messages is empty %}<div class="empty"><div><h1>What are we learning?</h1><p class="muted">Ask a question or upload books in the library.</p></div></div>{% else %}{% for message in conversation.messages %}<article class="message {{ message.role }}"><div class="role">{{ message.role }}</div><div class="bubble">{{ message.content }}</div></article>{% endfor %}{% endif %}</div><form id="composer" class="composer"><textarea id="prompt" maxlength="12000" placeholder="Ask about your books…" required></textarea><button id="send">Send</button></form></section>
-<script>
-const form=document.querySelector('#composer'), prompt=document.querySelector('#prompt'), box=document.querySelector('#messages'), button=document.querySelector('#send');
-const escapeHtml=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML};
-form.addEventListener('submit',async e=>{e.preventDefault();const text=prompt.value.trim();if(!text||button.disabled)return;box.querySelector('.empty')?.remove();box.insertAdjacentHTML('beforeend',`<article class="message user"><div class="role">user</div><div class="bubble">${escapeHtml(text)}</div></article><article class="message assistant"><div class="role">assistant</div><div class="bubble"></div></article>`);const target=box.lastElementChild.querySelector('.bubble');prompt.value='';button.disabled=true;box.scrollTop=box.scrollHeight;try{const response=await fetch('{{ path('chat_message',{id:conversation.id}) }}',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,_token:'{{ csrf_token('chat-message') }}'})});if(!response.ok){const data=await response.json();throw new Error(data.error||'Request failed')}const reader=response.body.getReader(),decoder=new TextDecoder();while(true){const {value,done}=await reader.read();if(done)break;target.textContent+=decoder.decode(value,{stream:true});box.scrollTop=box.scrollHeight}}catch(err){target.textContent='Error: '+err.message}finally{button.disabled=false;prompt.focus()}});
-prompt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});box.scrollTop=box.scrollHeight;
-</script>
-{% else %}<div class="content"><h1>Your conversations</h1>{% if conversations is empty %}<p class="muted">No conversations yet. Start your first chat from the sidebar.</p>{% else %}<div class="conversation-list">{% for item in conversations %}<a class="conversation-row" href="{{ path('chat_show',{id:item.id}) }}"><span>{{ item.title }}</span><span class="muted">{{ item.updatedAt|date('d M H:i') }}</span></a>{% endfor %}</div>{% endif %}</div>{% endif %}
+{% if conversation %}
+  <section class="chat-layout">
+    <div id="messages" class="messages" aria-live="polite">
+      {% if conversation.messages is empty %}
+        <div class="empty"><div class="empty-card"><div class="empty-symbol">M·D</div><p class="eyebrow">Private study assistant</p><h1>What are we learning?</h1><p class="muted">Ask a question about your uploaded books, notes, diagrams, or a page range.</p></div></div>
+      {% else %}
+        {% for message in conversation.messages %}
+          <article class="message {{ message.role }}"><div class="message-avatar" aria-hidden="true">{{ message.role == 'user' ? 'Y' : 'AI' }}</div><div class="message-content"><div class="role">{{ message.role == 'user' ? 'You' : 'Assistant' }}</div><div class="bubble">{{ message.content }}</div></div></article>
+        {% endfor %}
+      {% endif %}
+    </div>
+    <div class="composer-wrap">
+      <form id="composer" class="composer"><textarea id="prompt" maxlength="12000" rows="1" aria-label="Message" placeholder="Ask about your books…" required></textarea><button id="send" aria-label="Send message"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 14-7-4 14-3-6-7-1Z"/><path d="m12 13 7-8"/></svg></button></form>
+      <div class="composer-meta">
+        <p class="composer-hint">Enter to send · Shift + Enter for a new line</p>
+        <label class="think-toggle"><input type="checkbox" id="think"{{ thinking_default ? ' checked' : '' }}><span class="think-track" aria-hidden="true"></span><span class="think-label">Thinking</span></label>
+      </div>
+    </div>
+  </section>
+  <script>
+    const form=document.querySelector('#composer'),prompt=document.querySelector('#prompt'),box=document.querySelector('#messages'),button=document.querySelector('#send');
+    const escapeHtml=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML};
+    const figureBase='{{ path('chat_figure',{id:0}) }}'.slice(0,-1);
+    const ALLOWED={P:[],BR:[],HR:[],H1:[],H2:[],H3:[],H4:[],H5:[],H6:[],UL:[],OL:[],LI:[],STRONG:[],B:[],EM:[],I:[],U:[],S:[],CODE:[],PRE:[],BLOCKQUOTE:[],SPAN:[],DIV:[],TABLE:[],THEAD:[],TBODY:[],TFOOT:[],TR:[],TH:[],TD:[],FIGURE:['data-fig'],FIGCAPTION:[],A:['href']};
+    const DROP={SCRIPT:1,STYLE:1,IFRAME:1,OBJECT:1,EMBED:1,LINK:1,META:1,FORM:1,INPUT:1,BUTTON:1,TEXTAREA:1,SELECT:1,SVG:1,MATH:1,BASE:1,TEMPLATE:1};
+    const BLOCK=/^<\/?(?:p|h[1-6]|ul|ol|li|table|thead|tbody|tfoot|tr|th|td|pre|blockquote|figure|figcaption|hr|div|br)\b/i;
+
+    // The model is instructed to emit HTML, but reasoning models slip back into Markdown.
+    // Convert the common slips so headings and emphasis never reach the reader as #### or **.
+    const markdown=text=>{
+      let body=text;
+      const inline=t=>escapeHtml(t)
+        .replace(/\*\*([^*\n]+?)\*\*/g,'<strong>$1</strong>')
+        .replace(/__([^_\n]+?)__/g,'<strong>$1</strong>')
+        .replace(/(^|[\s(])\*(?!\s)([^*\n]+?)(?<!\s)\*/g,'$1<em>$2</em>')
+        .replace(/`([^`\n]+?)`/g,'<code>$1</code>');
+      const out=[];let list=null;
+      const closeList=()=>{if(list){out.push(list==='UL'?'</ul>':'</ol>');list=null}};
+      for(const raw of body.split('\n')){
+        const line=raw.trim();
+        if(!line){closeList();continue}
+        if(BLOCK.test(line)){closeList();out.push(raw);continue}
+        let m;
+        if(m=line.match(/^(#{1,6})\s+(.*)$/)){closeList();const level=m[1].length<=2?3:4;out.push(`<h${level}>${inline(m[2])}</h${level}>`);continue}
+        if(m=line.match(/^[-*+]\s+(.*)$/)){if(list!=='UL'){closeList();out.push('<ul>');list='UL'}out.push(`<li>${inline(m[1])}</li>`);continue}
+        if(m=line.match(/^\d+[.)]\s+(.*)$/)){if(list!=='OL'){closeList();out.push('<ol>');list='OL'}out.push(`<li>${inline(m[1])}</li>`);continue}
+        closeList();out.push(`<p>${inline(line)}</p>`);
+      }
+      closeList();
+      return out.join('\n');
+    };
+
+    // Model output is untrusted: keep an allowlist of tags and attributes, and build the figure
+    // images ourselves so no src or event handler can come from the model.
+    const sanitize=(html,fixInline)=>{
+      const doc=new DOMParser().parseFromString('<body><div id="rendered"></div></body>','text/html');
+      const root=doc.getElementById('rendered');
+      root.innerHTML=html;
+      const clean=node=>{
+        for(const child of [...node.childNodes]){
+          if(child.nodeType===3)continue;
+          if(child.nodeType!==1){child.remove();continue}
+          const tag=child.tagName;
+          if(DROP[tag]){child.remove();continue}
+          if(!(tag in ALLOWED)){
+            clean(child);
+            const frag=doc.createDocumentFragment();
+            while(child.firstChild)frag.appendChild(child.firstChild);
+            child.replaceWith(frag);
+            continue;
+          }
+          for(const attr of [...child.attributes])if(!ALLOWED[tag].includes(attr.name))child.removeAttribute(attr.name);
+          if(tag==='A'){
+            const href=child.getAttribute('href')||'';
+            if(/^https?:\/\//i.test(href)){child.setAttribute('rel','noopener noreferrer');child.setAttribute('target','_blank')}
+            else child.removeAttribute('href');
+          }
+          clean(child);
+        }
+      };
+      clean(root);
+      if(fixInline){
+        // The model emitted HTML but may still have left **bold** or `code` inside it.
+        const walker=doc.createTreeWalker(root,4);
+        const targets=[];
+        while(walker.nextNode()){
+          const node=walker.currentNode;
+          if(node.parentElement&&node.parentElement.closest('code,pre'))continue;
+          if(/\*\*[^*\n]+\*\*|`[^`\n]+`/.test(node.nodeValue))targets.push(node);
+        }
+        for(const node of targets){
+          const holder=doc.createElement('span');
+          holder.innerHTML=escapeHtml(node.nodeValue).replace(/\*\*([^*\n]+?)\*\*/g,'<strong>$1</strong>').replace(/`([^`\n]+?)`/g,'<code>$1</code>');
+          node.replaceWith(...holder.childNodes);
+        }
+      }
+      for(const figure of [...root.querySelectorAll('figure[data-fig]')]){
+        const id=figure.getAttribute('data-fig');
+        figure.removeAttribute('data-fig');
+        if(!/^\d+$/.test(id)){figure.remove();continue}
+        const img=doc.createElement('img');
+        img.setAttribute('src',figureBase+id);
+        img.setAttribute('alt','Figure from the book');
+        img.setAttribute('loading','lazy');
+        figure.textContent='';
+        figure.appendChild(img);
+      }
+      return root.innerHTML;
+    };
+
+    // [[figure:ID]] marks where a book figure belongs; give it its own block before parsing.
+    const HTMLISH=/<(?:p|h[1-6]|ul|ol|li|table|thead|tbody|tr|th|td|blockquote|pre|code|strong|em|b|i|br|hr|div|a)\b[^>]*>/i;
+    const renderMessage=raw=>{
+      // Some models wrap the whole answer in a fence despite being told not to.
+      const text=raw.replace(/\r/g,'').replace(/^\s*```(?:html)?\s*\n?/i,'').replace(/\n?```\s*$/,'');
+      // Decide before the figure markers become tags, or every answer would look like HTML.
+      const isHtml=HTMLISH.test(text);
+      const withFigures=text.replace(/\[\[figure:(\d+)\]\]/g,'\n<figure data-fig="$1"></figure>\n');
+      return isHtml?sanitize(withFigures,true):sanitize(markdown(withFigures),false);
+    };
+    const stripTags=text=>text
+      .replace(/<\/(?:p|h[1-6]|li|ul|ol|div|blockquote|pre|tr|table)>/gi,'\n')
+      .replace(/<br\s*\/?>/gi,'\n')
+      .replace(/<[^>]*>?/g,'');
+    const applyRendered=(el,text)=>{
+      el.innerHTML=renderMessage(text);
+      el.classList.add('rich');
+      el.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>img.closest('figure')?.remove()));
+    };
+    document.querySelectorAll('#messages .message.assistant .bubble').forEach(bubble=>applyRendered(bubble,bubble.textContent));
+    const fitPrompt=()=>{prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,180)+'px'};
+    const think=document.querySelector('#think');
+    // Per-viewer preference only; falls back to the server default if storage is unavailable.
+    try{const saved=localStorage.getItem('chat-thinking');if(saved!==null)think.checked=saved==='1'}catch(err){}
+    think.addEventListener('change',()=>{try{localStorage.setItem('chat-thinking',think.checked?'1':'0')}catch(err){}});
+    prompt.addEventListener('input',fitPrompt);
+    form.addEventListener('submit',async e=>{e.preventDefault();const text=prompt.value.trim();if(!text||button.disabled)return;box.querySelector('.empty')?.remove();box.insertAdjacentHTML('beforeend',`<article class="message user"><div class="message-avatar" aria-hidden="true">Y</div><div class="message-content"><div class="role">You</div><div class="bubble">${escapeHtml(text)}</div></div></article><article class="message assistant"><div class="message-avatar" aria-hidden="true">AI</div><div class="message-content"><div class="role">Assistant</div><div class="status"><span class="dot"></span><span class="status-text">Sending…</span></div><details class="thinking" hidden><summary>Thinking</summary><div class="thinking-body"></div></details><div class="bubble"></div></div></article>`);const article=box.lastElementChild,target=article.querySelector('.bubble'),status=article.querySelector('.status'),statusText=article.querySelector('.status-text'),thinking=article.querySelector('.thinking'),thinkingBody=article.querySelector('.thinking-body');prompt.value='';fitPrompt();button.disabled=true;box.scrollTop=box.scrollHeight;try{const response=await fetch('{{ path('chat_message',{id:conversation.id}) }}',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,thinking:think.checked,_token:'{{ csrf_token('chat-message') }}'})});if(!response.ok){const data=await response.json();throw new Error(data.error||'Request failed')}const reader=response.body.getReader(),decoder=new TextDecoder();let answer='',pending='';
+      const atBottom=()=>box.scrollHeight-box.scrollTop-box.clientHeight<80;
+      let errored=false;
+      const handle=event=>{
+        if(event.type==='status'){statusText.textContent=event.text}
+        else if(event.type==='thinking'){thinking.hidden=false;thinking.open=true;thinkingBody.textContent+=event.text;statusText.textContent='Thinking…'}
+        else if(event.type==='delta'){if(!answer){status.hidden=true;thinking.open=false}answer+=event.text;target.textContent=stripTags(answer)}
+        else if(event.type==='retry'){thinkingBody.textContent='';thinking.hidden=true;thinking.open=false;answer='';target.textContent='';status.hidden=false}
+        else if(event.type==='error'){status.hidden=true;errored=true;target.textContent=event.text}
+      };
+      while(true){const {value,done}=await reader.read();if(done)break;
+        pending+=decoder.decode(value,{stream:true});
+        const lines=pending.split('\n');pending=lines.pop();
+        const stick=atBottom();
+        for(const line of lines){if(!line.trim())continue;try{handle(JSON.parse(line))}catch(err){}}
+        if(stick)box.scrollTop=box.scrollHeight}
+      status.hidden=true;
+      if(!thinkingBody.textContent)thinking.hidden=true;
+      if(answer)applyRendered(target,answer);
+      else if(!errored)target.textContent='The model finished without producing an answer.';
+      box.scrollTop=box.scrollHeight}catch(err){status.hidden=true;target.textContent='Unable to send: '+err.message}finally{button.disabled=false;prompt.focus()}});
+    prompt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});box.scrollTop=box.scrollHeight;
+  </script>
+{% else %}
+  <div class="content">
+    <div class="conversation-header"><div><p class="eyebrow">Workspace</p><h1>Your conversations</h1></div><form action="{{ path('chat_create') }}" method="post"><input type="hidden" name="_token" value="{{ csrf_token('new-chat') }}"><button>＋ New chat</button></form></div>
+    {% if conversations is empty %}<div class="empty-card"><h2>Start your first conversation</h2><p class="muted">Create a chat, then ask questions grounded in the books in your library.</p></div>{% else %}<div class="conversation-list">{% for item in conversations %}<a class="conversation-row" href="{{ path('chat_show',{id:item.id}) }}"><span class="conversation-title">{{ item.title }}</span><span class="muted conversation-date">{{ item.updatedAt|date('d M · H:i') }}</span></a>{% endfor %}</div>{% endif %}
+  </div>
+{% endif %}
 {% endblock %}

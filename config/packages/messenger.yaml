@@ -1,0 +1,16 @@
+framework:
+  messenger:
+    failure_transport: failed
+    transports:
+      async:
+        dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
+        retry_strategy:
+          max_retries: 4
+          delay: 5000
+          multiplier: 3
+          max_delay: 300000
+          jitter: 0.2
+      failed:
+        dsn: 'doctrine://default?queue_name=failed&auto_setup=false'
+    routing:
+      App\Message\IngestDocument: async

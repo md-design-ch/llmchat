@@ -4,9 +4,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends git unzip libic
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /app
 COPY composer.json composer.lock ./
-RUN composer install --no-dev --prefer-dist --no-interaction --no-progress --no-scripts
+RUN --mount=type=cache,target=/tmp/composer-cache \
+    COMPOSER_CACHE_DIR=/tmp/composer-cache \
+    composer install --no-dev --prefer-dist --no-interaction --no-progress --no-scripts
 COPY . .
-RUN composer dump-autoload --classmap-authoritative --no-dev && mkdir -p var/cache var/log var/uploads && chown -R www-data:www-data var
+RUN cp .env.example .env \
+    && composer dump-autoload --classmap-authoritative --no-dev \
+    && mkdir -p var/cache var/log var/uploads \
+    && chown -R www-data:www-data var
 COPY docker/php/production.ini /usr/local/etc/php/conf.d/production.ini
 COPY docker/php/pool.conf /usr/local/etc/php-fpm.d/zz-chat.conf
 COPY docker/php/entrypoint.sh /usr/local/bin/chat-entrypoint
