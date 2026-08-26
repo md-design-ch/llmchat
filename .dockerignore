@@ -1,5 +1,7 @@
 .git
+.env
 .env.local
+.env.*.local
 *.pdf
 vendor
 var/cache

@@ -29,4 +29,9 @@ else
     php bin/console cache:clear --no-warmup --no-interaction
 fi
 
+# Console commands run as root during container startup and recreate cache directories. PHP-FPM
+# serves requests as www-data and Doctrine may still need to write lazy proxies there, so restore
+# ownership after the final cache warmup rather than only before it.
+chown -R www-data:www-data var
+
 exec "$@"

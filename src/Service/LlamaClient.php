@@ -1,6 +1,7 @@
 <?php
 namespace App\Service;
 
+use App\Entity\Conversation;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class LlamaClient
@@ -29,6 +30,17 @@ class LlamaClient
         ." and do not wrap the answer in a code fence."
         ." The retrieved context is extracted from a PDF and may contain hyphenation or spacing artefacts;"
         ." silently write the words correctly and never comment on them.";
+    private const QUIZ_INSTRUCTIONS = "\n\nYou are in quiz mode. Follow these rules:"
+        ."\n- Use the quiz topic and question-type preferences established in the conversation. If the latest user message supplies them, begin the quiz immediately."
+        ."\n- Ask exactly one question per response, then stop and wait for the user's answer."
+        ."\n- After the user answers, clearly say whether it is correct, explain the answer briefly using the retrieved book material, then ask exactly one next question."
+        ."\n- The user may request a question count, such as 5 or 10. When a count is supplied, label every question 'Question N of TOTAL', maintain the score across turns, and after grading the final answer give the final score plus a concise review instead of asking another question."
+        ."\n- If no count is supplied, continue one question at a time until the user stops the quiz."
+        ."\n- Never reveal a question's answer before the user attempts it."
+        ."\n- Multiple-choice questions may have multiple correct options and must say 'Select all that apply'. Single-choice questions must have exactly one correct option. True/false has two options. Free-response expects typed prose. For mixed mode, rotate naturally among these formats."
+        ."\n- Keep the same topic, formats, and requested count until the user changes them or ends the quiz. Do not repeatedly ask for setup or permission to continue."
+        ."\n- Match the user's language. Keep scoring feedback concise and questions unambiguous."
+        ."\n- If the user asks to stop or leave quiz mode, acknowledge it briefly instead of asking another question.";
     public function __construct(
         private HttpClientInterface $http,
         private string $llamaBaseUrl,
@@ -41,7 +53,12 @@ class LlamaClient
      * @param array<int, array<string,mixed>> $sources
      * @return \Generator<int, array{type:string,text:string}>
      */
-    public function stream(array $history, array $sources, ?bool $thinkingOverride = null): \Generator
+    public function stream(
+        array $history,
+        array $sources,
+        ?bool $thinkingOverride = null,
+        string $mode = Conversation::MODE_STUDY,
+    ): \Generator
     {
         $context = '';
         $retrieval = null;
@@ -97,7 +114,12 @@ class LlamaClient
                 implode(', ', array_map(static fn (int $id): string => '[[figure:'.$id.']]', $figures))
             );
         }
-        $messages = [['role' => 'system', 'content' => $this->systemPrompt.self::FORMAT_INSTRUCTIONS.$retrievalInstructions.($context ? "\n\nRetrieved book context:\n".$context : '')], ...$history];
+        $modeInstructions = $mode === Conversation::MODE_QUIZ ? self::QUIZ_INSTRUCTIONS : '';
+        $messages = [[
+            'role' => 'system',
+            'content' => $this->systemPrompt.self::FORMAT_INSTRUCTIONS.$modeInstructions.$retrievalInstructions
+                .($context ? "\n\nRetrieved book context:\n".$context : ''),
+        ], ...$history];
 
         $thinkingForThisTurn = $thinkingOverride ?? $this->enableThinking;
 

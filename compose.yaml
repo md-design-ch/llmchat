@@ -69,6 +69,30 @@ services:
     volumes: [uploads:/app/var/uploads]
     depends_on: {database: {condition: service_healthy}, rag: {condition: service_started}}
 
+  answer-worker:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    restart: unless-stopped
+    environment:
+      APP_ENV: prod
+      APP_DEBUG: 0
+      APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env}
+      RUN_MIGRATIONS: 0
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
+      MESSENGER_TRANSPORT_DSN: ${MESSENGER_TRANSPORT_DSN:?Set MESSENGER_TRANSPORT_DSN in .env}
+      LLAMA_BASE_URL: ${LLAMA_BASE_URL:?Set LLAMA_BASE_URL in .env}
+      LLAMA_MODEL: ${LLAMA_MODEL:-local-model}
+      LLAMA_ENABLE_THINKING: ${LLAMA_ENABLE_THINKING:-1}
+      RAG_BASE_URL: http://rag:8090
+      UPLOAD_DIR: /app/var/uploads
+      SYSTEM_PROMPT: ${SYSTEM_PROMPT:-You are a precise study assistant. Use supplied book context when relevant and cite document and page.}
+    # Chat answers only. Keeping them off the ingest queue means a running PDF import never
+    # delays a reply, and a short sleep keeps the wait before the first token unnoticeable.
+    command: ["php", "bin/console", "messenger:consume", "generation", "--sleep=1", "--time-limit=3600", "--memory-limit=768M", "--no-interaction", "-vv"]
+    volumes: [uploads:/app/var/uploads]
+    depends_on: {database: {condition: service_healthy}, rag: {condition: service_started}}
+
 volumes:
   postgres_data:
   model_cache:

@@ -7,14 +7,16 @@ PHP 8.5 / Symfony 7.4 LTS frontend for a private llama.cpp instance, with userna
 ```text
 Browser → existing Hetzner nginx (/chat) → Symfony PHP-FPM (`llmchat_app:9000`)
                                       ├→ PostgreSQL + pgvector
-                                      ├→ PostgreSQL Messenger queue → background worker
-                                      │                              └→ RAG API (127.0.0.1:8090)
-                                      └→ Tailscale private network
-                                                   ↓ encrypted WireGuard transport
+                                      ├→ Messenger queue `async`      → worker (PDF ingestion)
+                                      │                                 └→ RAG API (127.0.0.1:8090)
+                                      └→ Messenger queue `generation` → answer-worker (chat replies)
+                                                   ↓ Tailscale, encrypted WireGuard transport
                                         Windows `llama-pc` → llama.cpp :8080
 ```
 
-No Mercure hub is needed: Symfony streams each llama.cpp response directly to the initiating browser. PDF uploads are persisted and queued in PostgreSQL, then processed by a separate Messenger worker with retries and a failure queue. The library page refreshes while jobs are queued or processing.
+No Mercure hub is needed. Answers are produced by the `answer-worker` container, not by the web request: each reply is a `generation` row that the worker fills in as llama.cpp streams, and the browser only reads that row. Closing the tab, switching apps, locking the phone or losing the network therefore never stops an answer — reopening the conversation reattaches to the row and replays from the offset the browser already had. The send button turns into a stop button while an answer is running, which flips `cancel_requested`; the worker notices within about 200 ms, closes the llama.cpp connection and keeps whatever was written so far.
+
+Chat and ingestion use separate queues and separate workers on purpose: a PDF import runs for minutes, and a reply must never queue behind one. PDF uploads are persisted and queued in PostgreSQL, then processed by the ingestion worker with retries and a failure queue. The library page refreshes while jobs are queued or processing.
 
 ## 1. Deploy on Hetzner
 
@@ -38,7 +40,7 @@ docker compose build
 docker compose up -d database rag
 # First RAG start downloads about 1 GB of model weights; watch until ready:
 docker compose logs -f rag
-docker compose up -d fpm worker
+docker compose up -d fpm worker answer-worker
 docker compose exec fpm php bin/console app:create-user yourname
 ```
 
@@ -140,7 +142,7 @@ For another book language, add its Debian Tesseract package to `rag/Dockerfile`,
 
 ```bash
 docker compose ps
-docker compose logs --tail=100 fpm worker rag database
+docker compose logs --tail=100 fpm worker answer-worker rag database
 curl http://127.0.0.1:8090/health
 curl http://<WINDOWS_TAILSCALE_IP>:8080/health
 docker compose exec fpm php bin/console app:create-user another-user

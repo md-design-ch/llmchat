@@ -8,7 +8,7 @@ RUN --mount=type=cache,target=/tmp/composer-cache \
     COMPOSER_CACHE_DIR=/tmp/composer-cache \
     composer install --no-dev --prefer-dist --no-interaction --no-progress --no-scripts
 COPY . .
-RUN cp .env.example .env \
+RUN install -m 0644 .env.example .env \
     && composer dump-autoload --classmap-authoritative --no-dev \
     && mkdir -p var/cache var/log var/uploads \
     && chown -R www-data:www-data var

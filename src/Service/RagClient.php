@@ -15,14 +15,29 @@ class RagClient
     private const DEFINITION = '/\b(?:was\s+(?:ist|sind|bedeutet|versteht\s+man\s+unter)|definitionen?\s+(?:von|of|f(?:ü|ue)r|for)|definiere|erkl(?:ä|ae)re?\s+(?:den\s+)?begriff|begriffe?|definition|what\s+(?:is|are)|define|meaning\s+of)\b[:\s]*(.{2,120})/iu';
     private const FIGURE_REF = '/\b(?:abb(?:ildung)?|fig(?:ure)?|tab(?:elle)?|bild|schaubild|grafik)\.?\s*(\d{1,2}(?:\.\d{1,3})?)\b/iu';
     private const VISUAL = '/\b(?:bild(?:er)?|grafik(?:en)?|diagramm(?:e)?|abbildung(?:en)?|schaubild|darstellung|figure|picture|image|illustration|zeig(?:e|en)?|show)\b/iu';
+    private const SCOPED_FOLLOW_UP = '/\b(?:compare|comparison|verify|check|fact[- ]?check|complete(?:ness)?|missing|omitted|'
+        .'previous|earlier|above|what\s+you\s+(?:sent|wrote|said|explained)|your\s+(?:answer|explanation|summary)|'
+        .'actual\s+(?:book|text|source)|original\s+(?:book|text|source)|same\s+(?:chapter|section|pages?|material|context)|'
+        .'that\s+(?:chapter|section|answer|explanation|material)|the\s+(?:chapter|section|pages?|book\s+text)|'
+        .'vergleich|vergleiche|prüf(?:e|en)|kontrollier(?:e|en)|vollständig(?:keit)?|fehl(?:t|en|ende)|ausgelassen|'
+        .'vorherig(?:e|en|er|es)|obig(?:e|en|er|es)|deine\s+(?:antwort|erklärung|zusammenfassung)|'
+        .'das\s+(?:kapitel|buch|original)|diesen?\s+(?:abschnitt|text)|dieses\s+(?:kapitel|material))\b/iu';
     private const TERM_STOPWORDS = ['der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'the', 'a', 'an', 'of', 'von'];
 
     public function __construct(private HttpClientInterface $http, private string $ragBaseUrl) {}
 
-    public function search(string $query, int $userId, int $limit = 6, ?int $preferredDocumentId = null): array
+    public function search(
+        string $query,
+        int $userId,
+        int $limit = 6,
+        ?int $preferredDocumentId = null,
+        array $previousSources = [],
+        bool $alwaysInheritScope = false,
+    ): array
     {
         try {
-            $payload = ['query' => $query, 'user_id' => $userId, 'limit' => $limit] + $this->routeQuery($query);
+            $payload = ['query' => $query, 'user_id' => $userId, 'limit' => $limit]
+                + $this->routeQuery($query, $previousSources, $alwaysInheritScope);
             if ($preferredDocumentId !== null) {
                 $payload['document_id'] = $preferredDocumentId;
             }
@@ -78,7 +93,7 @@ class RagClient
      *
      * @return array<string, int|string>
      */
-    private function routeQuery(string $query): array
+    private function routeQuery(string $query, array $previousSources = [], bool $alwaysInheritScope = false): array
     {
         if (preg_match(self::PAGE_RANGE, $query, $matches) === 1) {
             $start = (int) $matches[1];
@@ -117,7 +132,44 @@ class RagClient
             }
         }
 
+        if ($alwaysInheritScope || preg_match(self::SCOPED_FOLLOW_UP, $query) === 1) {
+            return $this->inheritedRoute($previousSources) + $visual;
+        }
+
         return $visual;
+    }
+
+    /**
+     * Restore the structural selector from the last sourced answer. The old passages themselves
+     * are intentionally not copied into chat history; this selector makes RAG fetch them again.
+     *
+     * @param array<int, array<string, mixed>> $sources
+     *
+     * @return array<string, int|string>
+     */
+    private function inheritedRoute(array $sources): array
+    {
+        if ($sources === []) return [];
+
+        $metadata = $sources[0]['metadata'] ?? [];
+        return match ($metadata['retrieval'] ?? null) {
+            'chapter' => isset($metadata['chapter']) ? ['chapter' => (string) $metadata['chapter']] : [],
+            'page_range' => $this->inheritedPageRange($sources),
+            'figure' => isset($metadata['figure']) ? ['figure' => (string) $metadata['figure'], 'visual' => true] : [],
+            'definition' => isset($metadata['term']) ? ['term' => (string) $metadata['term']] : [],
+            default => [],
+        };
+    }
+
+    /** @param array<int, array<string, mixed>> $sources */
+    private function inheritedPageRange(array $sources): array
+    {
+        $pages = array_values(array_filter(
+            array_map(static fn (array $source): ?int => isset($source['page']) ? (int) $source['page'] : null, $sources),
+            static fn (?int $page): bool => $page !== null && $page >= 1,
+        ));
+
+        return $pages === [] ? [] : ['page_start' => min($pages), 'page_end' => max($pages)];
     }
 
     private function normalizeTerm(string $candidate): ?string

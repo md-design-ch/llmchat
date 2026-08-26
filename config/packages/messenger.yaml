@@ -10,7 +10,15 @@ framework:
           multiplier: 3
           max_delay: 300000
           jitter: 0.2
+      # Answers get their own queue and worker: a PDF ingest can run for minutes, and chat
+      # must never wait behind one. A failed answer is not worth retrying either — the user is
+      # watching, and a retry would replay the whole reply into a conversation that moved on.
+      generation:
+        dsn: 'doctrine://default?queue_name=generation&auto_setup=false&redeliver_timeout=7200'
+        retry_strategy:
+          max_retries: 0
       failed:
         dsn: 'doctrine://default?queue_name=failed&auto_setup=false'
     routing:
       App\Message\IngestDocument: async
+      App\Message\GenerateAnswer: generation

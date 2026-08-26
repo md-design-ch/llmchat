@@ -4,22 +4,39 @@
 {% block styles %}
 <style>
   .library-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);align-items:end;gap:40px;margin-bottom:30px}.library-intro h1{margin:4px 0 0}.library-intro .muted{margin:0;max-width:640px}.upload-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:14px;padding:20px;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--panel);box-shadow:var(--shadow)}.file-field{display:grid;gap:8px}.file-field input{padding:8px;background:var(--surface)}.file-field input::file-selector-button{min-height:34px;margin-right:10px;padding:6px 12px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-text);font:700 12px/1 Manrope,"Segoe UI",sans-serif;cursor:pointer}.upload-card button{white-space:nowrap}.documents-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:42px 0 12px}.documents-heading h2{margin:0}.document-count{color:var(--muted);font-size:12px}
-  .document-table-wrap{overflow:hidden;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--panel)}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:15px 18px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted-soft);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}tbody tr:last-child td{border-bottom:0}.document-name{max-width:390px;overflow:hidden;font-weight:700;text-overflow:ellipsis;white-space:nowrap}.document-date{color:var(--muted);font-size:12px;white-space:nowrap}.status-note{margin-top:4px;color:var(--danger);font-size:11px}.empty-documents{padding:34px!important;text-align:center!important}.delete-form{display:flex;justify-content:flex-end}
-  @media(max-width:900px){.library-intro{grid-template-columns:1fr;gap:22px;align-items:start}}
-  @media(max-width:760px){.library-intro{margin-bottom:22px}.library-intro h1{font-size:1.9rem}.upload-card{grid-template-columns:1fr;padding:16px;border-radius:20px}.upload-card button{width:100%}.documents-heading{margin-top:32px}.document-table-wrap{overflow:visible;border:0;background:transparent}table,tbody{display:block}thead{display:none}tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:13px;margin-bottom:10px;padding:15px;border:1px solid var(--line);border-radius:17px;background:var(--panel)}td{display:block;padding:0;border:0}td::before{content:attr(data-label);display:block;margin-bottom:3px;color:var(--muted-soft);font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}td:nth-child(1){grid-column:1/-1}.document-name{max-width:calc(100vw - 68px)}td:nth-child(4){display:flex;align-items:end;justify-content:flex-end}.empty-row{display:block}.empty-documents{padding:28px!important}.empty-documents::before{display:none}.delete-form{justify-content:flex-end}}
-
+  .document-table-wrap{overflow:hidden;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--panel)}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:15px 18px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted-soft);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}tbody tr:last-child td{border-bottom:0}.document-date{color:var(--muted);font-size:12px;white-space:nowrap}.status-note{margin-top:4px;color:var(--danger);font-size:11px}.empty-documents{padding:34px!important;text-align:center!important}.delete-form{display:flex;justify-content:flex-end}
   .upload-card{grid-template-columns:minmax(0,1fr) minmax(0,220px) auto}
   .cover-col{width:74px}
   .book-cover{display:block;width:56px;height:76px;object-fit:cover;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
   .book-cover.placeholder{display:grid;place-items:center;font-size:10px;letter-spacing:.08em;color:var(--muted)}
   .document-title{font-weight:600}
   .document-file{margin-top:3px;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
-  .document-name{font-weight:600}
-  @media(max-width:760px){.upload-card{grid-template-columns:minmax(0,1fr)}.cover-col{width:auto}}
-
   .rename-form{display:flex;gap:6px;align-items:center}
   .rename-form input{padding:7px 9px;font-size:13px;min-width:0}
   .rename-form button{padding:7px 11px;font-size:12px;min-height:0;white-space:nowrap}
+
+  @media(max-width:900px){.library-intro{grid-template-columns:1fr;gap:22px;align-items:start}}
+  @media(max-width:760px){
+    .library-intro{margin-bottom:22px}.library-intro h1{font-size:1.9rem}
+    .upload-card{grid-template-columns:1fr;padding:16px;border-radius:20px}.upload-card button{width:100%}
+    .documents-heading{margin-top:32px}
+    .document-table-wrap{overflow:visible;border:0;background:transparent}
+    table,tbody{display:block}thead{display:none}
+    /* One card per book: cover beside the title, the name field on its own row, then status
+       and delete facing each other. Five columns never fit side by side on a phone. */
+    tr{display:grid;grid-template-columns:56px minmax(0,1fr);grid-template-areas:"cover title" "name name" "status action";align-items:start;gap:12px 14px;margin-bottom:10px;padding:15px;border:1px solid var(--line);border-radius:17px;background:var(--panel)}
+    td{display:block;min-width:0;padding:0;border:0}
+    td::before{content:attr(data-label);display:block;margin-bottom:3px;color:var(--muted-soft);font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+    td[data-label="Cover"]{grid-area:cover;width:auto}
+    td[data-label="Cover"]::before,td[data-label="Actions"]::before{display:none}
+    td[data-label="Title"]{grid-area:title}
+    td[data-label="Name"]{grid-area:name}
+    td[data-label="Status"]{grid-area:status;align-self:center}
+    td[data-label="Actions"]{grid-area:action;align-self:center;justify-self:end}
+    .rename-form input{flex:1}
+    .empty-row{display:block}.empty-documents{padding:28px!important}.empty-documents::before{display:none}
+  }
+
 </style>
 {% endblock %}
 {% block body %}
