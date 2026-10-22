@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+{% block title %}Connect your books{% endblock %}
+{% block body %}
+<main class="content" style="max-width:680px">
+  <h1>Connect your books</h1>
+  <p><strong>{{ consent.client_name }}</strong> is requesting read access to all indexed books in your account, including books you add later.</p>
+  <p>The agent can search passages and read extracted pages. Retrieved content will be sent to the agent provider you connect.</p>
+  <p class="muted">The client identifies itself with this name. Check that the destination below belongs to the agent you intended to connect.</p>
+  <p style="overflow-wrap:anywhere">Return destination: <strong>{{ consent.redirect_uri }}</strong></p>
+  <form method="post">
+    <input type="hidden" name="_token" value="{{ csrf_token('mcp-consent-' ~ consent.request_id) }}">
+    <button name="decision" value="approve">Allow book access</button>
+    <button class="secondary" name="decision" value="deny">Cancel</button>
+  </form>
+</main>
+{% endblock %}

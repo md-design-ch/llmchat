@@ -1,8 +1,12 @@
 # Private Study Chat
 
-PHP 8.5 / Symfony 7.4 LTS frontend for a private llama.cpp instance, with username/password login, streamed conversations, PDF ingestion, OCR/image classification, and per-user pgvector retrieval. The public endpoint is `https://mdsolutions.swiss/chat`; llama.cpp remains on the Windows host and is reachable only through Tailscale.
+PHP 8.5.12 / Symfony 7.4 LTS frontend for a private llama.cpp instance, with username/password login, streamed conversations, PDF ingestion, OCR/image classification, and per-user pgvector retrieval. The public endpoint is `https://mdsolutions.swiss/chat`; llama.cpp remains on the Windows host and is reachable only through Tailscale.
 
 ## Architecture
+
+To connect ChatGPT and other remote MCP clients to the same book index, see
+[the MCP adapter setup](book_mcp/README.md). It provides read-only tools
+with OAuth login through your existing chat account.
 
 ```text
 Browser → existing Hetzner nginx (/chat) → Symfony PHP-FPM (`llmchat_app:9000`)
@@ -35,12 +39,15 @@ chmod 600 .env
 
 Generate each secret independently (`openssl rand -hex 32`) and edit `.env`. Then:
 
+The main stack, including MCP, is defined in `compose.yaml`. Run the
+commands below from the repository root, where Compose automatically loads `.env`.
+The fixed Compose project name `llmchat` preserves existing container and volume names. Set `MCP_SHARED_SECRET` along
+with the other secrets before starting the stack.
+
 ```bash
-docker compose build
-docker compose up -d database rag
+docker compose up -d --build
 # First RAG start downloads about 1 GB of model weights; watch until ready:
 docker compose logs -f rag
-docker compose up -d fpm worker answer-worker
 docker compose exec fpm php bin/console app:create-user yourname
 ```
 
@@ -142,7 +149,7 @@ For another book language, add its Debian Tesseract package to `rag/Dockerfile`,
 
 ```bash
 docker compose ps
-docker compose logs --tail=100 fpm worker answer-worker rag database
+docker compose logs --tail=100 fpm worker answer-worker book-mcp rag database
 curl http://127.0.0.1:8090/health
 curl http://<WINDOWS_TAILSCALE_IP>:8080/health
 docker compose exec fpm php bin/console app:create-user another-user

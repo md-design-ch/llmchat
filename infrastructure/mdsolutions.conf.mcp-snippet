@@ -1,0 +1,29 @@
+# Add inside the same HTTPS server block as the chat snippet.
+# These locations assume MCP_PUBLIC_URL=https://mdsolutions.swiss/book-tools.
+# Keep nginx's existing Docker DNS resolver configuration.
+location ^~ /book-tools/ {
+    set $books_upstream llmchat_books;
+    rewrite ^/book-tools/(.*)$ /$1 break;
+    proxy_pass http://$books_upstream:8091;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_buffering off;
+    proxy_read_timeout 120s;
+    client_max_body_size 1m;
+    # OAuth redirects contain short-lived codes/tickets; do not log their queries.
+    access_log off;
+}
+
+location = /.well-known/oauth-authorization-server/book-tools {
+    set $books_upstream llmchat_books;
+    proxy_pass http://$books_upstream:8091/.well-known/oauth-authorization-server;
+    proxy_set_header Host $http_host;
+}
+
+location = /.well-known/oauth-protected-resource/book-tools/mcp {
+    set $books_upstream llmchat_books;
+    proxy_pass http://$books_upstream:8091;
+    proxy_set_header Host $http_host;
+}

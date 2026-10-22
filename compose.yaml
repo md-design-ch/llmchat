@@ -1,3 +1,5 @@
+name: llmchat
+
 services:
   database:
     image: pgvector/pgvector:pg16
@@ -20,6 +22,32 @@ services:
     ports: ["127.0.0.1:8090:8090"]
     depends_on: {database: {condition: service_healthy}}
 
+  book-mcp:
+    build: ./book_mcp
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: ${RAG_DATABASE_URL:?Set RAG_DATABASE_URL in .env}
+      RAG_BASE_URL: http://rag:8090
+      MCP_PUBLIC_URL: ${MCP_PUBLIC_URL:?Set MCP_PUBLIC_URL in .env}
+      MCP_CHAT_URL: ${MCP_CHAT_URL:?Set MCP_CHAT_URL in .env}
+      MCP_SHARED_SECRET: ${MCP_SHARED_SECRET:?Set MCP_SHARED_SECRET in .env}
+      MCP_STATE_PATH: /data/oauth.sqlite
+    volumes: [mcp_state:/data]
+    expose: ["8091"]
+    networks:
+      default: {}
+      nginx-proxy:
+        aliases: [llmchat_books]
+    depends_on: {database: {condition: service_healthy}, rag: {condition: service_started}}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8091/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    # Snap-packaged Docker rejects executable startup with no-new-privileges.
+    # The image still runs as an unprivileged user with all capabilities dropped.
+    cap_drop: [ALL]
+
   fpm:
     container_name: llmchat_app
     build:
@@ -30,6 +58,8 @@ services:
       APP_ENV: prod
       APP_DEBUG: 0
       APP_SECRET: ${APP_SECRET:?Set APP_SECRET in .env}
+      MCP_PUBLIC_URL: ${MCP_PUBLIC_URL:?Set MCP_PUBLIC_URL in .env}
+      MCP_SHARED_SECRET: ${MCP_SHARED_SECRET:?Set MCP_SHARED_SECRET in .env}
       RUN_MIGRATIONS: ${RUN_MIGRATIONS:-1}
       DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
       MESSENGER_TRANSPORT_DSN: ${MESSENGER_TRANSPORT_DSN:?Set MESSENGER_TRANSPORT_DSN in .env}
@@ -97,6 +127,7 @@ volumes:
   postgres_data:
   model_cache:
   uploads:
+  mcp_state:
 
 networks:
   nginx-proxy:

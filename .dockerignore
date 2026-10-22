@@ -8,4 +8,7 @@ var/cache
 var/log
 var/uploads
 rag
+book_mcp
+.pytest_cache
+.venv
 README.md

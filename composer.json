@@ -3,7 +3,7 @@
   "type": "project",
   "license": "proprietary",
   "require": {
-    "php": ">=8.5",
+    "php": ">=8.5.12",
     "ext-ctype": "*",
     "ext-iconv": "*",
     "doctrine/dbal": "^4.2",
@@ -33,6 +33,6 @@
       "cache:clear": "symfony-cmd",
       "assets:install %PUBLIC_DIR%": "symfony-cmd"
     }, "post-install-cmd": ["@auto-scripts"], "post-update-cmd": ["@auto-scripts"]},
-  "config": {"allow-plugins": {"symfony/flex": true, "symfony/runtime": true}, "platform": {"php": "8.5.0"}, "sort-packages": true},
+  "config": {"allow-plugins": {"symfony/flex": true, "symfony/runtime": true}, "platform": {"php": "8.5.12"}, "sort-packages": true},
   "extra": {"symfony": {"allow-contrib": false, "require": "7.4.*"}}
 }

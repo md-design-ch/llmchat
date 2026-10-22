@@ -7,6 +7,8 @@
 /.phpunit.cache/
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.venv/
 
 ###> symfony/framework-bundle ###
 /.env.local

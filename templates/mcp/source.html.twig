@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ document.label }} · PDF page {{ page }}{% endblock %}
+{% block body %}
+<main class="content">
+  <a href="{{ path('library_index') }}">← Library</a>
+  <h1>{{ document.label }}</h1>
+  <p class="muted">PDF page {{ page }} · Extracted book content</p>
+  {% for chunk in chunks %}
+    <section style="margin:1.5rem 0">
+      <span class="badge">{{ chunk.kind }}</span>
+      <div style="white-space:pre-wrap;overflow-wrap:anywhere">{{ chunk.content }}</div>
+    </section>
+  {% endfor %}
+</main>
+{% endblock %}
