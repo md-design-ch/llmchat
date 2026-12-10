@@ -4,6 +4,10 @@ PHP 8.5.12 / Symfony 7.4 LTS frontend for a private llama.cpp instance, with use
 
 ## Architecture
 
+Signed-in users can also open the WPHH Registration slide deck (German) at `/chat/presentation`.
+Its CSS, JS and images live in `presentation_assets/` and are served by
+`PresentationController`, because nginx sends everything under `/chat` to PHP.
+
 To connect ChatGPT and other remote MCP clients to the same book index, see
 [the MCP adapter setup](book_mcp/README.md). It provides read-only tools
 with OAuth login through your existing chat account.

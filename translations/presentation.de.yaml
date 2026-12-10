@@ -1,0 +1,363 @@
+meta:
+  title: 'WPHH Registration: Architektur einer Event-Plattform'
+  sign_out: Abmelden
+  previous: Vorherige Folie
+  next: Nächste Folie
+  presenter: Referentenansicht
+  fullscreen: Vollbild
+  keys: Pfeiltasten blättern. P öffnet die Referentenansicht, F das Vollbild, A den Anhang. Escape kehrt aus dem
+    Anhang zurück.
+  sample: Beispieldaten
+  appendix: Anhang / Vortrag
+chapter:
+  intro: Aufgabe & Rahmen
+  architecture: Architektur
+  decisions: Entscheide & Abwägungen
+  reflection: Betrieb & Weiterentwicklung
+  appendix: Anhang
+presenter:
+  notes: Notizen
+  next: Als Nächstes
+  end: Ende der Präsentation
+  elapsed: Verstrichen
+  target: 15 Folien · ca. 25 Minuten + Fragen
+  reset: Timer zurücksetzen
+role:
+  admin: Admin
+  dispatcher: Disponent
+  driver: Fahrer
+  partner: Partnerfirma
+  agent: Eingangskontrolle
+title:
+  kicker: World Presentation of Haute Horlogerie, Genf
+  title: WPHH Registration
+  lead: 'Eine Event-Plattform entwickeln: Welche Grenzen ziehe ich, welche Komplexität nehme ich in Kauf – und warum?'
+  byline: Davis Miljantejs, MD Solutions
+  occasion: Technisches Interview, Dezember 2026
+  credit: 'Foto: Franck Muller, WPHH 2026, Domaine du Grand Malagny'
+  alt: Ausstellungshalle der WPHH 2026 mit Uhrenvitrinen, im Hintergrund die Pressekonferenz
+  notes: '<p>Heute geht es um drei Architekturfragen: Was bleibt in einer Anwendung? Was passiert sofort, was später?
+    Wie werden Fehler im Eventbetrieb sichtbar?</p><p>Ich zeige den Ist-Zustand und benenne Verbesserungen ausdrücklich
+    als nächste Schritte. Die Begründungen sind meine heutige Einordnung; keine nachträglich erfundenen ADRs.</p>'
+board:
+  title: Eine Fahrt verbindet alle Arbeitsplätze
+  alt: 'Transport-Tafel im Backoffice: Fahrten als Karten mit Strecke, Zeiten und Status'
+  c1: Partner erfassen eine Fahrt; Disponenten planen Strecke und Fahrer.
+  c2: Fahrer melden Fortschritt, Gäste erhalten Nachrichten. Alle arbeiten am selben Fahrtzustand.
+  c3: Die Tafel ist eine Sicht auf diesen Zustand. PostgreSQL bleibt die Datenquelle.
+  notes: <p>Ca. 1 Minute. Ein Bildschirm reicht als Produktkontext. Von hier aus eine Fahrt durch die Architektur
+    verfolgen.</p><p>Die folgenden Folien erklären, warum Web, App, Queue und Live-Tafel getrennte Aufgaben haben.</p>
+edit:
+  title: 'Disposition: Fahrt planen, Fahrer auf der Karte wählen'
+  alt: Formular zum Bearbeiten einer Fahrt mit Google-Karte, Route und Fahrerliste
+  c1: Route und Fahrzeit über Google Maps, mit Cache pro Strecke.
+  c2: 'Fahrer nach Eignung sortiert: passt, prüfen, Konflikt mit dem eigenen Einsatzplan.'
+  c3: 'Validierung im Formular: verbotene Streckenpaare, Zeitfenster pro Eventtag, Telefonnummern.'
+  notes: '<p>Hier steckt die meiste Domänenlogik: Planung, Fahrzeiten, Konflikte.</p>
+
+    '
+mobile:
+  title: Dieselben Regeln am Handy
+  board: Tafel, mobil
+  ride: Fahrtdetail
+  guest: Gast ohne Konto
+  walkie: Walkie-Talkie
+  app: Responsives Backoffice und Android-App ergänzen sich. Die App nutzt /api/mobile für Status, Push und Standort;
+    gemeinsame Policies liegen im Backend.
+  notes: <p>Die Screenshots zeigen das responsive Web und Gastseiten. Die separate Android-App ist nicht auf diesen
+    Bildern zu sehen. Sie nutzt React Native / Expo und die mobile API.</p>
+graph:
+  title: So läuft alles zusammen
+  aria: 'Laufzeitarchitektur: Clients über nginx zu PHP-FPM mit Symfony, Worker, PostgreSQL, Redis, Mercure, LiveKit
+    und externe Dienste'
+  notes: <p>Detailübersicht für Infrastrukturfragen. Web und Worker verwenden dieselbe Symfony-Codebasis in getrennten
+    Prozessen. Karten- und Flugdaten werden teilweise synchron abgefragt; externe Dienste laufen nicht ausnahmslos
+    über die Queue.</p><p>Mercure überträgt Ansichtsänderungen, LiveKit Audio. Die genaue Containerzahl und Versionsnummern
+    sind keine Architekturbegründung.</p>
+flow:
+  title: Eine Statusänderung über Systemgrenzen
+  aria: 'Statusänderung: speichern, Nachricht einreihen, Tafel aktualisieren, asynchron versenden und Zustellung
+    bestätigen'
+  notes: '<p>Ca. 2 Minuten. Die Zeilen zeigen die wesentlichen Grenzen, keinen atomaren Gesamtvorgang. Eine erfolgreiche
+    Benutzeraktion bestätigt nicht die externe Zustellung.</p><p>Live-Updates werden nach einem erfolgreichen Flush
+    gesammelt und beim Response-Event bzw. nach einem Worker-Job publiziert, sofern keine DB-Transaktion mehr aktiv
+    ist. Das ist keine dauerhafte Event-Queue.</p><p>Diskussionspunkt: Ein Ausfall zwischen Datenbankänderung und
+    Redis-Publish kann Arbeit verlieren. Ein transaktionales Outbox-Muster wäre der nächste Schritt, wenn diese
+    Garantie erforderlich wird.</p>'
+  foot: 'Schematischer Ablauf: Worker und Live-Updates laufen unabhängig. Datenbank und Queue haben keinen gemeinsamen
+    Commit.'
+data:
+  title: 'Datenmodell: die Fahrt im Zentrum'
+  owner: Besitz, bei jedem Schreiben gesetzt
+  gps: Standortmeldungen, alle 10 Sekunden
+  notes: <p>Nur bei Datenmodellfragen öffnen. Beziehungen erklären statt Entitäten aufzuzählen. Besitzer und zugeteilter
+    Fahrer sind unterschiedliche Zugriffsmerkmale. GPS wird bewusst ausserhalb des ORM-Lebenszyklus aktualisiert.</p>
+  aria: 'Entitätsdiagramm: Transportation mit User, UserDriver, DefaultLocation, StatusChange, Dropoff, Flug- und
+    Zugnummern, Feedback und Log'
+  foot: Ausschnitt des Datenmodells. Besitzer, ausführender Fahrer und aktuelle Position erfüllen unterschiedliche
+    Aufgaben.
+s10:
+  title: 'App-Tokens: Widerruf vor Selbstständigkeit'
+  web: Web-Backoffice
+  web_1: Session und CSRF passen zum browserbasierten Backoffice.
+  web_2: Symfony übernimmt Login, Session und Remember-me.
+  web_3: Der User-Checker verlangt eine bestätigte E-Mail-Adresse.
+  app: API der Android-App
+  app_1: 'Entscheid: Opaque Bearer-Tokens statt selbstständiger JWTs.'
+  app_2: Redis speichert den Token unter seinem Hash, mit 7 Tagen Lebensdauer.
+  app_3: Logout löscht den Token; Passwortwechsel macht bestehende Tokens ungültig.
+  shared: 'Abwägung: sofortiger Widerruf und aktuelle Benutzerrechte gegen einen Redis-Lookup pro Request und Redis
+    als Login-Abhängigkeit.'
+  notes: <p>Ca. 90 Sekunden. Die API-Firewall ist stateless bezüglich Symfony-Sessions; die Tokenprüfung nutzt trotzdem
+    serverseitigen Zustand.</p><p>JWTs wären eine Alternative, wenn unabhängige Verifikation gebraucht würde. Auch
+    JWTs können widerrufbar sein, benötigen dafür zusätzliche Mechanismen. Hier ist ein zentraler Tokenstore einfacher.
+    Bei Redis-Ausfall scheitert die App-Authentifizierung.</p>
+s04:
+  title: Fünf Rollen, und nur manche erben
+  admin: 'Alles: Benutzer, Einstellungen, Audit-Log, Backups. Erbt Disponent, Fahrer und Partnerfirma.'
+  dispatcher: Alle Fahrten. Teilt Fahrer zu und verfolgt sie auf der Live-Karte. Erbt Fahrer.
+  driver: Nur die eigenen Fahrten. Setzt den Fahrtstatus und teilt den Standort.
+  partner: Meldet eigene Gäste für Events und Transfers an. Sieht nur, was die eigene Firma erfasst hat.
+  agent: Scannt Zutrittsbadges am Eingang. Sonst nichts.
+  inherits: erbt
+  separate: Andere Aufgaben, nicht mehr oder weniger Macht
+  notes: <p>Details zur Rollenstruktur. Vererbung hilft bei Berechtigungen, ist aber keine eindeutige Identität
+    für Startseiten und Arbeitsabläufe. Direkte getRoles()-Arrays berücksichtigen die konfigurierte Hierarchie nicht
+    automatisch.</p>
+s06:
+  title: Dieselbe Tafel, fünf Ansichten
+  hint: Rolle wählen
+  ride: Fahrt
+  time: Zeit
+  route: Strecke
+  passenger: Fahrgast
+  booked_by: Gebucht von
+  col_driver: Fahrer
+  status: Status
+  actions: Aktionen
+  forbidden: '403: Diese Rolle hat keinen Zugriff auf /transportation. Ihre Startseite ist der Badge-Scanner.'
+  admin: Alle Fahrten und alle Aktionen, inklusive Löschen und Änderungsverlauf.
+  dispatcher: Alle Fahrten. Kann Fahrer zuteilen und Fahrten stornieren, aber weder löschen noch Benutzer verwalten.
+  driver: Nur Fahrten von Fahrer 1. Nur der Status lässt sich ändern.
+  partner: Nur Fahrten, die Atelier Nord gebucht hat. Fahrer und Status sind schreibgeschützt.
+  agent: Gar kein Transport. Die URL-Regel stoppt die Anfrage, bevor Daten gelesen werden.
+  enforced: Durchgesetzt von
+  editable: 'Eingefärbte Zellen: für diese Rolle bearbeitbar'
+  notes: <p>Illustration des beabsichtigten Rollenmodells mit Beispieldaten, kein interaktiver Zugriffstest gegen
+    WPHH. Einschränkungen müssen zusätzlich bei echten Requests im Backend geprüft werden.</p>
+layer:
+  url: URL-Regel
+  rows: Zeilenfilter
+  record: Datensatzprüfung
+  fields: Feldregel
+action:
+  edit: Bearbeiten
+  assign: Fahrer zuteilen
+  cancel: Stornieren
+  delete: Löschen
+  history: Verlauf
+  status: Status setzen
+s07:
+  title: Zugriff ist mehr als eine Rolle
+  url: 'Bereich: Darf der Benutzer den Endpunkt aufrufen? access_control begrenzt den Einstieg.'
+  rows: 'Menge: Welche Fahrten darf eine Listenabfrage zurückgeben? Besitz und Fahrerzuordnung begrenzen die Daten.'
+  record: 'Objekt: Darf der Benutzer diese konkrete Fahrt lesen oder ändern? Eine direkte URL braucht dieselbe Prüfung.'
+  fields: 'Änderung: Welche Felder darf der Benutzer schreiben? Die Prüfung muss auch einen selbst gebauten Request
+    abweisen.'
+  menu: 'Entscheid: Bereich, Datenumfang und Aktion getrennt prüfen. Preis: verteilte Prüfungen; eine Rollen- und
+    Endpunkt-Testmatrix muss sie zusammenhalten.'
+  notes: '<p>Ca. 90 Sekunden. Unterschied zwischen grobem RBAC und objektbezogenen Regeln erklären: Partner sehen
+    selbst erfasste Fahrten, Fahrer zugewiesene Fahrten.</p><p>Der Ist-Zustand verteilt Checks auf access_control,
+    QueryBuilder, Voter und Controller. Das ist kein Beweis einer lückenlosen Durchsetzung. Bekannte Randfälle:
+    Fahrer ohne Profil im Zeilenfilter, direkte Rollenarrays statt Hierarchie. Als gezielte Verbesserung nennen:
+    zentrale Scopes und Tests für direkte Objektzugriffe und manipulierte Schreibanfragen.</p>'
+s11:
+  title: Zugriff für Menschen ohne Konto
+  body: Fahrgäste melden sich nie an. Trotzdem bestätigen sie Fahrten, fordern einen Fahrer an und geben Feedback.
+  i1: 'Signierte Links: ein HMAC über Aktion, Fahrt-ID und Fahrt-UUID. Ein Link kann genau eine Sache an einer Fahrt.'
+  i2: Twilio-Webhooks werden abgelehnt, wenn die Signatur nicht zur öffentlichen URL passt.
+  i3: hash_equals vergleicht die Signatur. Ablaufzeit und Widerruf sind zusätzliche, separat zu entscheidende Eigenschaften.
+  takeaway: Ein Link ist eine Berechtigung. Gib ihm den kleinsten Umfang, der funktioniert.
+  notes: <p>Der HMAC bindet Aktion, Fahrt-ID und UUID. Das erlaubt Zugriff ohne Gastkonto. Der gezeigte Token enthält
+    keine eigene Ablaufzeit und keinen Einmalverbrauch. Für zeitlich begrenzte oder widerrufbare Rechte wäre zusätzlicher
+    Zustand nötig.</p>
+s14:
+  title: Zustellung ist ein eigener Prozess
+  s1_title: Stabile Identität
+  s1: Die Delivery-ID entsteht vor dem Einreihen. Wiederholte Jobs behalten dieselbe Identität; der Worker beansprucht
+    den Versand vor dem externen Aufruf.
+  s2_title: Externe Rückmeldung
+  s2: Twilio meldet den Status per signiertem Webhook. Verspätete Callbacks dürfen eine bestätigte Zustellung nicht
+    zurücksetzen.
+  s3_title: Fallback
+  s3: Bei fehlgeschlagener WhatsApp-Zustellung kann SMS übernehmen. Ein unklarer Versandstatus soll keinen blinden
+    Doppelversand auslösen.
+  s4_title: Menschliche Klärung
+  s4: Ein Prüflauf erkennt ausstehende Zustellung und erstellt einen Alarm. Eine spätere Bestätigung kann ihn auflösen.
+  foot: 'Abwägung: doppelte Nachrichten vermeiden, dafür unklare Fälle sichtbar machen. DB und Queue sind noch nicht
+    atomar gekoppelt.'
+  notes: '<p>Ca. 2 Minuten. DeliveryTracker nutzt bedingte SQL-Updates für Claims und monotone Zustellung. DeliveryAlerts
+    sperrt den Datensatz und committet Alarm und Markierung gemeinsam.</p><p>Crash nach dem Claim, vor oder nach
+    dem Provider-Aufruf: Der Ausgang kann unklar sein. Keine Exactly-once-Zustellung versprechen. Die Entscheidung
+    priorisiert das Vermeiden von Doppelversand und eskaliert unbestätigte Zustellung.</p><p>Ein fehlender Failure-Transport
+    und die fehlende Outbox bleiben separate Lücken. Tracking ersetzt weder eine dauerhafte Queue noch einen atomaren
+    DB/Queue-Commit.</p>'
+s15:
+  title: Geschäftsregeln einmal ausdrücken
+  r1: 'Entscheid: Eine Status-Policy wird von Web und App verwendet.'
+  r2: 'Warum: Wartezeit und No-Show sollen unabhängig vom Client dieselbe Bedeutung haben.'
+  r3: 'Preis: Der Ablauf verteilt sich noch auf Controller, Policy und Listener. Eine Policy allein koordiniert
+    keine Transaktion.'
+  r4: 'Nächste Grenze: Ein Anwendungsdienst könnte Statuswechsel und Folgeaktionen explizit zusammenführen.'
+  scheduler: Typischer Ablauf, keine vollständige Zustandsmaschine. Weitere manuelle Status und Abbrüche sind möglich.
+  notes: '<p>Ca. 90 Sekunden. TransportationDriverStatusPolicy verhindert Rücksprünge aus dem Warten und begrenzt
+    No-Show. Sie wird in Web und API verwendet und hat einen gezielten Unit-Test.</p><p>Alternative: Symfony Workflow
+    würde Übergänge formaler modellieren. Die kleine Policy ist leicht lesbar; bei mehr Übergängen oder Guards würde
+    ich Workflow prüfen. Das Diagramm zeigt nicht alle erlaubten Übergänge.</p>'
+s16:
+  title: Wer hat was wann geändert
+  body: Ein Doctrine-Listener sammelt Feldänderungen während des Flush und schreibt Audit-Einträge im postFlush.
+    Ein Rekursionsschutz verhindert, dass der zusätzliche Flush erneut Audit-Einträge erzeugt.
+  takeaway: Audit unterstützt die operative Nachvollziehbarkeit. Es ersetzt keine Zugriffskontrolle und keine definierte
+    Aufbewahrung.
+  notes: <p>LogListener sammelt Feldänderungen und schreibt im postFlush mit Schutz vor Rekursion. Das bedeutet
+    zusätzliche Arbeit und einen weiteren Flush, keine isolierte Logging-Transaktion.</p><p>Direkte DBAL-Updates
+    wie GPS umgehen diese Listener. Den Audit-Umfang deshalb ausdrücklich definieren. Keine pauschale rechtliche
+    Pflicht oder Manipulationssicherheit behaupten.</p>
+revisit:
+  title: Weiterentwicklung nach Risiko priorisieren
+  fix: Konkreter nächster Schritt
+  a_title: 1 · Datenzugriff absichern
+  a_body: Abfragefilter und Objektprüfungen sind auf Controller und Voter verteilt. Ein übersehener Randfall kann
+    fremde Fahrten sichtbar machen.
+  a_fix: Scopes zentralisieren; Rollen, fehlende Fahrerprofile und direkte Lese-/Schreibzugriffe testen.
+  b_title: 2 · Fehlgeschlagene Jobs behalten
+  b_body: Ein Failure-Transport ist nicht konfiguriert. Nach ausgeschöpften Retries fehlt ein definierter Weg zur
+    Wiederaufnahme.
+  b_fix: Failure-Transport, Alarmierung und kontrolliertes Replay einführen.
+  c_title: 3 · Speichern und Einreihen verbinden
+  c_body: PostgreSQL und Redis bilden keine gemeinsame Transaktion. Queue-Persistenz allein schliesst diese Lücke
+    nicht.
+  c_fix: Outbox mit der Geschäftsänderung committen; idempotente Verarbeitung und Redis-Dauerhaftigkeit prüfen.
+  d_title: 4 · Seiteneffekte expliziter machen
+  d_body: Doctrine-Listener sparen Wiederholung, verstecken aber Ablauf und Reihenfolge. Das erschwert die Beurteilung
+    von Fehlerfällen.
+  d_fix: Statusänderung in einem Anwendungsdienst bündeln; Policy- und Integrationstests für Fehlergrenzen ergänzen.
+  notes: '<p>Ca. 2 Minuten. Die Reihenfolge folgt möglichem Schaden: fremde Daten, verlorene Arbeit, unvollständige
+    Abläufe, dann strukturelle Wartbarkeit.</p><p>Keine pauschale Neuentwicklung vorschlagen. Jede Änderung hat
+    einen beobachtbaren Erfolgsnachweis: Zugriff verweigert, fehlgeschlagener Job wiederaufnehmbar, Outbox nach
+    Crash verarbeitet, Seiteneffekt im Test nachvollziehbar.</p>'
+close:
+  title: Welche Grenze vertiefen wir?
+  lead: 'Die Architektur lässt sich an drei Entscheidungen diskutieren:'
+  q1: 'Gemeinsamer Anwendungskern: Regeln teilen, Releases koppeln.'
+  q2: 'Asynchrone Zustellung: Wartezeit entkoppeln, Fehler sichtbar machen.'
+  q3: 'Eigene Pfade für Live-Tafel, Standort und Audio: passende Mechanismen, mehr Betriebsaufwand.'
+  thanks: Danke.
+  notes: '<p>Hier endet der Vortrag. Zeit für Fragen lassen. A oder «Anhang / Vortrag» öffnet die Detailfolien;
+    Escape kehrt hierher zurück.</p><p>Für eine Vertiefung den passenden Code öffnen: Status-Policy, DeliveryTracker
+    oder LiveUpdateListener. Den eigenen Anteil und den Unterschied zwischen Implementierung, heutiger Begründung
+    und geplantem nächsten Schritt präzise benennen.</p>'
+constraints:
+  title: Die Anforderungen bestimmen die Architektur
+  h1: Ein fixes Eventdatum
+  b1: Anmeldungen, Disposition und Einlass müssen rechtzeitig nutzbar sein. Standardfunktionen kommen aus Symfony
+    und EasyAdmin.
+  h2: Mehrere Arbeitsplätze
+  b2: Partner buchen, Disponenten planen, Fahrer melden Status und Standort. Die Regeln müssen über Web und App
+    hinweg gelten.
+  h3: Externe Dienste können ausfallen
+  b3: Eine gespeicherte Fahrt und eine zugestellte Nachricht sind zwei verschiedene Ergebnisse. Das Betriebsteam
+    muss den Unterschied sehen.
+  h4: Ein überschaubarer Betrieb
+  b4: Eine Symfony-Codebasis auf Docker Compose. Zusätzliche Prozesse übernehmen Queue, Push und Audio, wenn die
+    Aufgabe es verlangt.
+  foot: 'Daraus folgen: gemeinsamer Anwendungskern · explizite Policies · asynchrone Zustellung · sichtbare Fehler.'
+  notes: <p>Ca. 2 Minuten. Zuerst die Zwänge, dann die Technologien. Das Eventdatum und die operativen Arbeitsabläufe
+    begründen die Prioritäten.</p><p>Keine unbelegten Lastzahlen oder Verfügbarkeitsversprechen nennen. Beim eigenen
+    Anteil konkret sagen, was ich selbst entworfen, implementiert und betrieben habe.</p>
+monolith:
+  title: Ein Anwendungskern, mehrere Prozesse
+  h1: Entscheid
+  b1: Symfony bedient Backoffice und App-API. Messenger-Worker nutzen dieselbe Codebasis und dieselben Domänendienste.
+  h2: Warum das passt
+  b2: Fahrt, Fahrer und Anmeldung sind eng verknüpft. Gemeinsame Policies und relationale Daten vermeiden verteilte
+    Geschäftsregeln.
+  h3: Akzeptierter Preis
+  b3: Gemeinsames Schema und gekoppelte Releases. Controller und Doctrine-Listener tragen noch viel Ablaufsteuerung;
+    Modulgrenzen sind nicht erzwungen.
+  h4: Wann ich trennen würde
+  b4: Wenn ein Bereich eigene Releasezyklen oder stärkere Fehlerisolation braucht. Zuerst Abhängigkeiten klären,
+    dann einen Dienst auslagern.
+  takeaway: Web und Worker lassen sich getrennt betreiben; Code und Datenmodell entwickeln sich gemeinsam.
+  notes: '<p>Ca. 2 Minuten. Alternative: eigene Dienste für Registrierung, Transport und Nachrichten. Das würde
+    API-Verträge, verteilte Konsistenz und mehr Betrieb hinzufügen.</p><p>Den Ist-Zustand als gewachsenen Monolithen
+    beschreiben. Serviceklassen allein machen noch keine sauber getrennten Module. EasyAdmin spart CRUD-Arbeit,
+    koppelt aber einen Teil des Ablaufs an Controller und ORM-Events.</p>'
+runtime:
+  title: 'Drei Wege: speichern, zustellen, anzeigen'
+  clients: 1 · Benutzeraktion → Symfony
+  core: Authentifizierung → Berechtigung → Policy
+  sync: → Zustand in PostgreSQL speichern
+  db: Verbindlicher Fahrtzustand, Zuordnung und Zustellverfolgung
+  queue: '2 · Symfony → Redis → Worker: externe Arbeit nachholen und wiederholen'
+  external: → Zustelldienste
+  live: '3 · Symfony → Hub → Browser: Ansichten nach Änderungen aktualisieren'
+  foot: Redis dient auch Cache und App-Tokens. LiveKit transportiert Audio separat. Details zur Infrastruktur stehen
+    im Anhang.
+  notes: '<p>Ca. 2 Minuten. PostgreSQL ist der dauerhafte Geschäftszustand. Redis entkoppelt externe Arbeit zeitlich.
+    Mercure verteilt Ansichtsänderungen.</p><p>Das sind getrennte Zusagen: gespeichert, zur Verarbeitung eingereiht
+    und zugestellt. Zwischen Datenbank und Redis gibt es aktuell keinen atomaren gemeinsamen Commit. Genau diese
+    Grenze kommt beim Zuverlässigkeitsthema wieder.</p>'
+realtime:
+  title: 'Live-Tafel: Push einer abgeleiteten Sicht'
+  h1: Warum SSE und Turbo Streams?
+  b1: Der Browser muss Änderungen empfangen. Serverseitig gerendertes HTML nutzt dieselben Templates wie das Backoffice.
+  h2: Was wird veröffentlicht?
+  b2: Listener sammeln relevante ORM-Änderungen. Publiziert wird nach erfolgreichem Flush an der Request- oder Job-Grenze,
+    ohne aktive DB-Transaktion.
+  h3: Welcher Preis bleibt?
+  b3: Rendering und Publish kosten Arbeit. kernel.response liegt noch im Antwortpfad; die Veröffentlichung ist kein
+    dauerhafter Event-Log.
+  h4: Was braucht einen anderen Kanal?
+  b4: GPS-Heartbeats lösen keine ganzen Tafel-Updates aus. Walkie-Talkie-Audio läuft über LiveKit und WebRTC.
+  takeaway: PostgreSQL hält den Zustand; Mercure verteilt die Darstellung. Benutzerbezogene Topics begrenzen die
+    Empfänger.
+  notes: '<p>Ca. 90 Sekunden. Alternative wäre Polling: weniger Infrastruktur, aber wiederholte Abfragen und verzögerte
+    Ansichten. Bidirektionale WebSockets sind für reine Tafel-Updates nicht nötig.</p><p>Nach Verbindungsabbrüchen
+    muss die Ansicht aus dem aktuellen Zustand wiederherstellbar sein. Den Hub nicht als zuverlässigen Geschäftsprozess
+    behandeln. Bei wachsendem Fan-out Renderingkosten messen, bevor feinere Update-Nachrichten eingeführt werden.</p>'
+gps:
+  title: GPS bekommt einen eigenen Schreibpfad
+  body: 'Entscheid: Standortmeldungen schreiben per DBAL direkt in PostgreSQL / PostGIS.'
+  why: 'Warum: Regelmässige Heartbeats brauchen keinen vollständigen ORM-Lebenszyklus und kein Neurendern der Tafel.'
+  cost: 'Preis: Doctrine-Listener und ein bereits geladenes Entity sehen diese Änderung nicht automatisch. Dieser
+    Pfad braucht eigene Validierung und Zugriffskontrolle.'
+  takeaway: Ein Standortsignal hat andere Nebenwirkungen als eine Geschäftsänderung.
+  revisit: 'Bei wachsendem Volumen: Schreibrate, Datenalter und Abfragen messen. Erst dann einen eigenen Telemetrie-Dienst
+    prüfen.'
+  notes: '<p>Ca. 90 Sekunden. Konkreter Code: DriverLocationService aktualisiert location und last_online über parametrisierte
+    SQL-Anweisungen. Es wird der aktuelle Standort gespeichert, keine vollständige Zeitreihe.</p><p>Das ist eine
+    gezielte Ausnahme, kein Wechsel von ORM zu SQL für die ganze Anwendung. Autorisierung und Eingabeprüfung müssen
+    vor dem Service greifen. Ein SQL-Write umgeht die Unit of Work; bei gemischten Zugriffen auf veraltete Entity-Daten
+    achten.</p>'
+operations:
+  title: 'Betrieb: getrennte Prozesse, gemeinsame Abhängigkeiten'
+  h1: Compose statt Cluster
+  b1: Web, Worker und Infrastruktur sind explizit konfiguriert. Der einzelne Host bleibt eine gemeinsame Ausfallgrenze.
+  h2: Worker separat betreiben
+  b2: Queue-Verarbeitung läuft ausserhalb des Web-Requests. Ein Release muss Web und langlebige Worker auf einen
+    kompatiblen Stand bringen.
+  h3: PgBouncer im Session-Modus
+  b3: Session-Zustand, Advisory Locks und LISTEN/NOTIFY bleiben erhalten. Dafür werden Verbindungen weniger stark
+    gebündelt als im Transaktionsmodus.
+  h4: Fehler müssen auffallen
+  b4: Zustellalarme sind vorhanden. Failure-Transport, Queue-Dauerhaftigkeit und Wiederherstellung sind die nächsten
+    Prioritäten.
+  foot: 'Prüfkriterien für den Betrieb: älteste Queue-Nachricht · Worker-Zustand · unbestätigte Zustellungen · getestete
+    Wiederherstellung.'
+  notes: <p>Ca. 90 Sekunden. Diese Prüfkriterien sind Ziele für Betriebsnachweise, keine Behauptung eines bereits
+    vollständigen Monitorings.</p><p>Warum kein Kubernetes? Die vorhandene Installation braucht zunächst zuverlässige
+    Deployments und Wiederherstellung. Mehr Orchestrierung beseitigt weder die Outbox-Lücke noch eine ungetestete
+    Sicherung.</p><p>PgBouncer-Session-Modus ist ausdrücklich in Compose dokumentiert. Ohne gemessenen Engpass keinen
+    Performancegewinn beziffern.</p>

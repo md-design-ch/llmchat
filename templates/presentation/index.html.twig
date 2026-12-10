@@ -1,0 +1,732 @@
+{% trans_default_domain 'presentation' %}
+{% set roles = ['admin', 'dispatcher', 'driver', 'partner', 'agent'] %}
+{% set role_codes = {admin: 'ROLE_ADMIN', dispatcher: 'ROLE_DISPATCHER', driver: 'ROLE_DRIVER', partner: 'ROLE_USER', agent: 'ROLE_ENTRANCE_AGENT'} %}
+
+{% macro slide_attrs(id, chapter, title) %}
+	data-presentation-target="slide" data-chapter="{{ chapter }}" data-chapter-label="{{ ('chapter.' ~ chapter)|trans({}, 'presentation') }}" data-title="{{ title|replace({'<br>': ' '})|striptags }}" aria-roledescription="slide" aria-label="{{ title|replace({'<br>': ' '})|striptags }}" id="slide-{{ id }}"
+{% endmacro %}
+{% import _self as deck %}
+
+<!DOCTYPE html>
+<html lang="de-CH">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="robots" content="noindex, nofollow">
+		<meta name="turbo-visit-control" content="reload">
+		<meta name="theme-color" content="#121A2B">
+		<title>{{ 'meta.title'|trans }}</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+		<link rel="stylesheet" href="{{ path('app_presentation_asset', {file: 'presentation.css'}) }}">
+		<script type="importmap">{"imports": {"@hotwired/stimulus": "{{ path('app_presentation_asset', {file: 'stimulus.js'}) }}"}}</script>
+		<script type="module" src="{{ path('app_presentation_asset', {file: 'app.js'}) }}"></script>
+	</head>
+	<body class="deck{{ presenter ? ' deck--presenter' : '' }}" data-controller="presentation" data-presentation-appendix-label-value="{{ 'chapter.appendix'|trans }}" data-presentation-presenter-value="{{ presenter ? 'true' : 'false' }}" data-action="keydown@window->presentation#key">
+
+		<div class="deck__layout">
+			<main class="deck__viewport" data-presentation-target="viewport">
+				<div class="stage" data-presentation-target="stage">
+
+<section class="slide slide--photo" {{ deck.slide_attrs(1, 'intro', 'title.title'|trans) }}>
+						<img class="photo__img" src="{{ path('app_presentation_asset', {file: 'wphh_event.jpg'}) }}" alt="{{ 'title.alt'|trans }}">
+						<div class="photo__copy">
+							<p class="photo__kicker">{{ 'title.kicker'|trans }}</p>
+							<h1 class="display display--light">{{ 'title.title'|trans|raw }}</h1>
+							<p class="lead lead--light">{{ 'title.lead'|trans }}</p>
+							<p class="byline byline--light"><strong>{{ 'title.byline'|trans }}</strong><br>{{ 'title.occasion'|trans }}</p>
+						</div>
+						<p class="photo__credit">{{ 'title.credit'|trans }}</p>
+						<template data-notes>{{ 'title.notes'|trans|raw }}</template>
+					</section>
+
+<section class="slide" {{ deck.slide_attrs(2, 'intro', 'constraints.title'|trans) }}>
+<h2 class="headline">{{ 'constraints.title'|trans }}</h2>
+<div class="values">
+<article class="value"><h3>{{ 'constraints.h1'|trans }}</h3>
+<p>{{ 'constraints.b1'|trans }}</p>
+</article>
+<article class="value"><h3>{{ 'constraints.h2'|trans }}</h3>
+<p>{{ 'constraints.b2'|trans }}</p>
+</article>
+<article class="value"><h3>{{ 'constraints.h3'|trans }}</h3>
+<p>{{ 'constraints.b3'|trans }}</p>
+</article>
+<article class="value"><h3>{{ 'constraints.h4'|trans }}</h3>
+<p>{{ 'constraints.b4'|trans }}</p>
+</article>
+</div><p class="footnote footnote--rule">{{ 'constraints.foot'|trans }}</p>
+<template data-notes>{{ 'constraints.notes'|trans|raw }}</template>
+</section>
+
+<section class="slide slide--shot" {{ deck.slide_attrs(3, 'intro', 'board.title'|trans) }}>
+						<h2 class="headline">{{ 'board.title'|trans }}</h2>
+						<div class="shot-layout">
+							<figure class="browser">
+								<span class="browser__bar" aria-hidden="true"><i></i><i></i><i></i><span>wphh.franckmuller.com/transportation</span></span>
+								<img src="{{ path('app_presentation_asset', {file: 'shot_board.jpg'}) }}" alt="{{ 'board.alt'|trans }}">
+							</figure>
+							<ul class="callouts">
+								<li>{{ 'board.c1'|trans }}</li>
+								<li>{{ 'board.c2'|trans }}</li>
+								<li>{{ 'board.c3'|trans }}</li>
+							</ul>
+						</div>
+						<template data-notes>{{ 'board.notes'|trans|raw }}</template>
+					</section>
+
+<section class="slide" {{ deck.slide_attrs(4, 'architecture', 'monolith.title'|trans) }}>
+<h2 class="headline">{{ 'monolith.title'|trans }}</h2>
+<div class="values">
+<article class="value"><h3>{{ 'monolith.h1'|trans }}</h3>
+<p>{{ 'monolith.b1'|trans }}</p>
+</article>
+<article class="value"><h3>{{ 'monolith.h2'|trans }}</h3>
+<p>{{ 'monolith.b2'|trans }}</p>
+</article>
+<article class="value"><h3>{{ 'monolith.h3'|trans }}</h3>
+<p>{{ 'monolith.b3'|trans }}</p>
+</article>
+<article class="value"><h3>{{ 'monolith.h4'|trans }}</h3>
+<p>{{ 'monolith.b4'|trans }}</p>
+</article>
+</div><p class="takeaway">{{ 'monolith.takeaway'|trans }}</p>
+<template data-notes>{{ 'monolith.notes'|trans|raw }}</template>
+</section>
+
+<section class="slide" {{ deck.slide_attrs(5, 'architecture', 'runtime.title'|trans) }}>
+<h2 class="headline">{{ 'runtime.title'|trans }}</h2>
+<div class="runtime">
+<div class="runtime__clients"><h3>{{ 'runtime.clients'|trans }}</h3>
+<p>Backoffice · Android · Gast-Link</p></div>
+<div class="runtime__core"><h3>Symfony</h3>
+<p>{{ 'runtime.core'|trans }}</p><strong>{{ 'runtime.sync'|trans }}</strong></div>
+<div class="runtime__db"><h3>PostgreSQL + PostGIS</h3>
+<p>{{ 'runtime.db'|trans }}</p></div>
+<div class="runtime__queue"><h3>Redis → Messenger-Worker</h3>
+<p>{{ 'runtime.queue'|trans }}</p></div>
+<div class="runtime__external"><h3>{{ 'runtime.external'|trans }}</h3>
+<p>Twilio · FCM · Graph · Torsystem</p></div>
+<div class="runtime__live"><h3>Mercure → Browser</h3>
+<p>{{ 'runtime.live'|trans }}</p></div>
+</div><p class="footnote footnote--rule">{{ 'runtime.foot'|trans }}</p>
+<template data-notes>{{ 'runtime.notes'|trans|raw }}</template>
+</section>
+
+{% set lanes = ['Browser / App', 'Symfony', 'PostgreSQL', 'Redis / Worker', 'Twilio', 'Mercure'] %}
+{% set steps = [
+[0, 1, 'Status ändern'],
+[1, 2, 'Berechtigung + Policy prüfen, Fahrt speichern'],
+[1, 3, 'Benachrichtigung einreihen'],
+[1, 5, 'Tafel nach erfolgreichem Flush aktualisieren'],
+[5, 0, 'Turbo Stream (SSE)'],
+[3, 4, 'Versand mit stabiler Delivery-ID'],
+[4, 1, 'signierter Status-Callback'],
+[1, 2, 'Zustellstatus fortschreiben'],
+] %}
+<section class="slide slide--diagram" {{ deck.slide_attrs(6, 'architecture', 'flow.title'|trans) }}>
+						<h2 class="headline">{{ 'flow.title'|trans }}</h2>
+						<svg class="seq" viewBox="0 0 1376 590" role="img" aria-label="{{ 'flow.aria'|trans }}">
+							<defs>
+								<marker id="s-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker>
+							</defs>
+							{% for lane in lanes %}
+								{% set cx = 100 + loop.index0 * 232 %}
+								<line class="seq__life" x1="{{ cx }}" y1="48" x2="{{ cx }}" y2="588"/>
+								<rect class="seq__head{{ lane == 'Symfony' ? ' seq__head--core' : '' }}" x="{{ cx - 80 }}" y="0" width="160" height="48" rx="10"/>
+								<text class="seq__lane" x="{{ cx }}" y="30" text-anchor="middle">{{ lane }}</text>
+							{% endfor %}
+							{% for s in steps %}
+								{% set y = 100 + loop.index0 * 62 %}
+								{% set x1 = 100 + s[0] * 232 %}
+								{% set x2 = 100 + s[1] * 232 %}
+								{% set dir = x2 > x1 ? 1 : -1 %}
+								<line class="seq__msg" x1="{{ x1 }}" y1="{{ y }}" x2="{{ x2 - dir * 4 }}" y2="{{ y }}" marker-end="url(#s-arrow)"/>
+								{% set beside = false %}
+								<text class="seq__label" x="{{ beside ? x2 + 14 : min(x1, x2) + 12 }}" y="{{ beside ? y + 5 : y - 9 }}"><tspan class="seq__num">{{ loop.index }}</tspan>  {{ s[2] }}</text>
+							{% endfor %}
+						</svg>
+						<p class="footnote">{{ 'flow.foot'|trans }}</p>
+<template data-notes>{{ 'flow.notes'|trans|raw }}</template>
+					</section>
+
+<section class="slide" {{ deck.slide_attrs(7, 'decisions', 's15.title'|trans) }}>
+						<h2 class="headline">{{ 's15.title'|trans }}</h2>
+						<svg class="states" viewBox="0 0 1376 250" role="img" aria-label="Scheduled, Heading to Pickup, Awaiting Passenger, Overtime Waiting, In Progress, Completed; Passenger No-Show">
+							<defs>
+								<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+									<path d="M0 0 10 5 0 10z" fill="currentColor"/>
+								</marker>
+							</defs>
+							{% set states = [
+								{x: 0, y: 20, w: 200, label: 'Scheduled'},
+								{x: 252, y: 20, w: 250, label: 'Heading to Pickup'},
+								{x: 554, y: 20, w: 270, label: 'Awaiting Passenger'},
+								{x: 876, y: 20, w: 210, label: 'In Progress'},
+								{x: 1138, y: 20, w: 238, label: 'Completed'},
+								{x: 554, y: 170, w: 270, label: 'Overtime Waiting'},
+								{x: 1138, y: 170, w: 238, label: 'Passenger No-Show', muted: true},
+							] %}
+							<g class="states__edges">
+								<line x1="200" y1="52" x2="250" y2="52" marker-end="url(#arrow)"/>
+								<line x1="502" y1="52" x2="552" y2="52" marker-end="url(#arrow)"/>
+								<line x1="824" y1="52" x2="874" y2="52" marker-end="url(#arrow)"/>
+								<line x1="1086" y1="52" x2="1136" y2="52" marker-end="url(#arrow)"/>
+								<line x1="689" y1="84" x2="689" y2="168" marker-end="url(#arrow)"/>
+								<path d="M824 186 H 960 V 86" marker-end="url(#arrow)"/>
+								<path d="M824 218 H 1136" class="states__dashed" marker-end="url(#arrow)"/>
+							</g>
+							{% for s in states %}
+								<g class="states__node{{ s.muted is defined ? ' states__node--muted' : '' }}">
+									<rect x="{{ s.x }}" y="{{ s.y }}" width="{{ s.w }}" height="64" rx="32"/>
+									<text x="{{ s.x + s.w / 2 }}" y="{{ s.y + 40 }}" text-anchor="middle">{{ s.label }}</text>
+								</g>
+							{% endfor %}
+						</svg>
+						<div class="split split--even">
+							<ul class="plain-list">
+								<li>{{ 's15.r1'|trans }}</li>
+								<li>{{ 's15.r2'|trans }}</li>
+							</ul>
+							<ul class="plain-list">
+								<li>{{ 's15.r3'|trans }}</li>
+								<li>{{ 's15.r4'|trans }}</li>
+							</ul>
+						</div>
+						<p class="footnote footnote--rule">{{ 's15.scheduler'|trans }}</p>
+						<template data-notes>{{ 's15.notes'|trans|raw }}</template>
+					</section>
+
+<section class="slide" {{ deck.slide_attrs(8, 'decisions', 's10.title'|trans) }}>
+						<h2 class="headline">{{ 's10.title'|trans }}</h2>
+						<div class="doors">
+							<article class="door">
+								<h3>{{ 's10.web'|trans }}</h3>
+								<ul class="plain-list">
+									<li>{{ 's10.web_1'|trans }}</li>
+									<li>{{ 's10.web_2'|trans }}</li>
+									<li>{{ 's10.web_3'|trans }}</li>
+								</ul>
+							</article>
+							<article class="door">
+								<h3>{{ 's10.app'|trans }}</h3>
+								<ul class="plain-list">
+									<li>{{ 's10.app_1'|trans }}</li>
+									<li>{{ 's10.app_2'|trans }}</li>
+									<li>{{ 's10.app_3'|trans }}</li>
+								</ul>
+								<pre class="code code--small"><code><span class="c">// MobileTokenStore</span>
+$key = 'wphh:mobile:token:'.hash('sha256', $token);
+hash_equals($stored['password'], hash('sha256', $user->getPassword()));</code></pre>
+							</article>
+							<p class="doors__shared">{{ 's10.shared'|trans }}</p>
+						</div>
+						<template data-notes>{{ 's10.notes'|trans|raw }}</template>
+					</section>
+
+<section class="slide" {{ deck.slide_attrs(9, 'decisions', 's07.title'|trans) }}>
+						<h2 class="headline">{{ 's07.title'|trans }}</h2>
+						{% set checks = [
+							{key: 'url', stops: ['agent']},
+							{key: 'rows', stops: ['driver', 'partner']},
+							{key: 'record', stops: ['driver', 'partner']},
+							{key: 'fields', stops: ['dispatcher', 'driver', 'partner']},
+						] %}
+						<ol class="pipeline">
+							{% for check in checks %}
+								<li class="pipeline__step">
+									<span class="pipeline__num">{{ loop.index }}</span>
+									<h3>{{ ('layer.' ~ check.key)|trans }}</h3>
+									<p>{{ ('s07.' ~ check.key)|trans }}</p>
+									<p class="pipeline__roles">
+										{% for role in check.stops %}<span class="role-tag role-tag--{{ role }}">{{ ('role.' ~ role)|trans }}</span>{% endfor %}
+									</p>
+								</li>
+							{% endfor %}
+						</ol>
+						<p class="footnote footnote--rule">{{ 's07.menu'|trans }}</p>
+						<template data-notes>{{ 's07.notes'|trans|raw }}</template>
+					</section>
+
+<section class="slide" {{ deck.slide_attrs(10, 'decisions', 's14.title'|trans) }}>
+						<h2 class="headline">{{ 's14.title'|trans }}</h2>
+						<ol class="pipeline pipeline--flow">
+							{% for n in 1..4 %}
+								<li class="pipeline__step">
+									<span class="pipeline__num">{{ n }}</span>
+									<h3>{{ ('s14.s' ~ n ~ '_title')|trans }}</h3>
+									<p>{{ ('s14.s' ~ n)|trans }}</p>
+								</li>
+							{% endfor %}
+						</ol>
+						<p class="footnote footnote--rule">{{ 's14.foot'|trans }}</p>
+						<template data-notes>{{ 's14.notes'|trans|raw }}</template>
+					</section>
+
+<section class="slide" {{ deck.slide_attrs(11, 'decisions', 'realtime.title'|trans) }}>
+<h2 class="headline">{{ 'realtime.title'|trans }}</h2>
+<div class="values">
+<article class="value"><h3>{{ 'realtime.h1'|trans }}</h3>
+<p>{{ 'realtime.b1'|trans }}</p>
+</article>
+<article class="value"><h3>{{ 'realtime.h2'|trans }}</h3>
+<p>{{ 'realtime.b2'|trans }}</p>
+</article>
+<article class="value"><h3>{{ 'realtime.h3'|trans }}</h3>
+<p>{{ 'realtime.b3'|trans }}</p>
+</article>
+<article class="value"><h3>{{ 'realtime.h4'|trans }}</h3>
+<p>{{ 'realtime.b4'|trans }}</p>
+</article>
+</div><p class="takeaway">{{ 'realtime.takeaway'|trans }}</p>
+<template data-notes>{{ 'realtime.notes'|trans|raw }}</template>
+</section>
+
+<section class="slide" {{ deck.slide_attrs(12, 'decisions', 'gps.title'|trans) }}>
+<h2 class="headline">{{ 'gps.title'|trans }}</h2>
+<div class="split"><div><p class="body-lg">{{ 'gps.body'|trans }}</p><ul class="plain-list"><li>{{ 'gps.why'|trans }}</li><li>{{ 'gps.cost'|trans }}</li></ul></div><div><pre class="code"><code><span class="c">// DriverLocationService · gekürzt</span>
+UPDATE user_driver
+   SET location = ST_SetSRID(
+       ST_MakePoint(:lng, :lat), 4326),
+       last_online = :now
+ WHERE id = :driverId</code></pre><p class="takeaway">{{ 'gps.takeaway'|trans }}</p></div></div><p class="footnote footnote--rule">{{ 'gps.revisit'|trans }}</p>
+<template data-notes>{{ 'gps.notes'|trans|raw }}</template>
+</section>
+
+<section class="slide" {{ deck.slide_attrs(13, 'reflection', 'operations.title'|trans) }}>
+<h2 class="headline">{{ 'operations.title'|trans }}</h2>
+<div class="values">
+<article class="value"><h3>{{ 'operations.h1'|trans }}</h3>
+<p>{{ 'operations.b1'|trans }}</p>
+</article>
+<article class="value"><h3>{{ 'operations.h2'|trans }}</h3>
+<p>{{ 'operations.b2'|trans }}</p>
+</article>
+<article class="value"><h3>{{ 'operations.h3'|trans }}</h3>
+<p>{{ 'operations.b3'|trans }}</p>
+</article>
+<article class="value"><h3>{{ 'operations.h4'|trans }}</h3>
+<p>{{ 'operations.b4'|trans }}</p>
+</article>
+</div><p class="footnote footnote--rule">{{ 'operations.foot'|trans }}</p>
+<template data-notes>{{ 'operations.notes'|trans|raw }}</template>
+</section>
+
+<section class="slide" {{ deck.slide_attrs(14, 'reflection', 'revisit.title'|trans) }}>
+						<h2 class="headline">{{ 'revisit.title'|trans }}</h2>
+						<div class="findings">
+							{% for f in ['a', 'b', 'c', 'd'] %}
+								<article class="finding">
+									<h3>{{ ('revisit.' ~ f ~ '_title')|trans }}</h3>
+									<p>{{ ('revisit.' ~ f ~ '_body')|trans|raw }}</p>
+									<p class="finding__fix"><strong>{{ 'revisit.fix'|trans }}:</strong> {{ ('revisit.' ~ f ~ '_fix')|trans }}</p>
+								</article>
+							{% endfor %}
+						</div>
+						<template data-notes>{{ 'revisit.notes'|trans|raw }}</template>
+					</section>
+
+<section class="slide slide--close" {{ deck.slide_attrs(15, 'reflection', 'close.title'|trans) }}>
+						<div class="close__copy">
+							<h2 class="display display--md">{{ 'close.title'|trans }}</h2>
+							<p class="lead">{{ 'close.lead'|trans }}</p>
+							<ul class="questions">
+								<li>{{ 'close.q1'|trans }}</li>
+								<li>{{ 'close.q2'|trans }}</li>
+								<li>{{ 'close.q3'|trans }}</li>
+							</ul>
+							<p><button type="button" class="appendix-link" data-action="presentation#toggleAppendix">{{ 'meta.appendix'|trans }}</button></p><p class="close__thanks">{{ 'close.thanks'|trans }} <span>Davis Miljantejs</span></p>
+						</div>
+						<div class="close__straps" aria-hidden="true">
+							{% for role in roles %}<span class="close__strap close__strap--{{ role }}"></span>{% endfor %}
+						</div>
+						<template data-notes>{{ 'close.notes'|trans|raw }}</template>
+					</section>
+
+<section data-appendix class="slide slide--shot" {{ deck.slide_attrs(16, 'appendix', 'edit.title'|trans) }}>
+						<h2 class="headline">{{ 'edit.title'|trans }}</h2>
+						<div class="shot-layout">
+							<figure class="browser">
+								<span class="browser__bar" aria-hidden="true"><i></i><i></i><i></i><span>wphh.franckmuller.com/transportation/2884/edit</span></span>
+								<img src="{{ path('app_presentation_asset', {file: 'shot_ride_edit.jpg'}) }}" alt="{{ 'edit.alt'|trans }}">
+							</figure>
+							<ul class="callouts">
+								<li>{{ 'edit.c1'|trans }}</li>
+								<li>{{ 'edit.c2'|trans }}</li>
+								<li>{{ 'edit.c3'|trans }}</li>
+							</ul>
+						</div>
+						<template data-notes>{{ 'edit.notes'|trans|raw }}</template>
+					</section>
+
+<section data-appendix class="slide" {{ deck.slide_attrs(17, 'appendix', 'mobile.title'|trans) }}>
+						<h2 class="headline">{{ 'mobile.title'|trans }}</h2>
+						<div class="phones">
+							{% for shot in ['board', 'ride', 'guest', 'walkie'] %}
+								<figure class="phone">
+									<div class="phone__screen"><img src="{{ path('app_presentation_asset', {file: 'shot_m_' ~ shot ~ '.jpg'}) }}" alt="{{ ('mobile.' ~ shot)|trans }}"></div>
+									<figcaption>{{ ('mobile.' ~ shot)|trans }}</figcaption>
+								</figure>
+							{% endfor %}
+						</div>
+						<p class="footnote footnote--rule">{{ 'mobile.app'|trans }}</p>
+						<template data-notes>{{ 'mobile.notes'|trans|raw }}</template>
+					</section>
+
+<section data-appendix class="slide slide--diagram" {{ deck.slide_attrs(18, 'appendix', 'graph.title'|trans) }}>
+						<h2 class="headline">{{ 'graph.title'|trans }}</h2>
+						<svg class="graph" viewBox="0 0 1376 610" role="img" aria-label="{{ 'graph.aria'|trans }}">
+							<defs>
+								<marker id="g-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker>
+							</defs>
+							<g class="g-lanes">
+								<text x="0" y="14">Clients</text>
+								<text x="290" y="14">Edge</text>
+								<text x="510" y="14">Applikation</text>
+								<text x="910" y="14">Daten</text>
+								<text x="1180" y="14">Externe Dienste</text>
+							</g>
+							<g transform="translate(0 32)">
+								{# edges first, boxes paint over them #}
+								<g class="g-edges">
+									<line x1="220" y1="68" x2="288" y2="68" marker-end="url(#g-arrow)"/>
+									<line x1="220" y1="198" x2="288" y2="198" marker-end="url(#g-arrow)"/>
+									<line x1="220" y1="328" x2="288" y2="328" marker-end="url(#g-arrow)"/>
+									<line x1="440" y1="135" x2="508" y2="135" marker-end="url(#g-arrow)"/>
+									<line x1="840" y1="80" x2="908" y2="80" marker-end="url(#g-arrow)"/>
+									<line x1="840" y1="215" x2="908" y2="215" marker-end="url(#g-arrow)"/>
+									<line x1="840" y1="318" x2="908" y2="250" marker-end="url(#g-arrow)"/>
+									<path d="M840 352 H1150 V45"/>
+									{% for y in [45, 106, 167, 228, 289, 350] %}<line x1="1150" y1="{{ y }}" x2="1178" y2="{{ y }}" marker-end="url(#g-arrow)"/>{% endfor %}
+									<path d="M510 236 H475 V438" marker-end="url(#g-arrow)"/>
+									<path class="g-dashed" d="M220 96 H255 V485 H288" marker-end="url(#g-arrow)"/>
+									<path class="g-dashed" d="M110 376 V556 H715 V532" marker-end="url(#g-arrow)"/>
+								</g>
+								<g class="g-edge-labels">
+									<text x="230" y="58">HTTPS</text>
+									<text x="444" y="125">FastCGI</text>
+									<text x="960" y="342">async, aus dem Worker</text>
+									<text x="482" y="420">publish</text>
+									<text x="200" y="430">SSE</text>
+									<text x="122" y="548">WebRTC, Token vom Backend</text>
+								</g>
+
+								{% set boxes = [
+									{x: 0, y: 20, w: 220, h: 96, t: 'Backoffice', s: ['Admins, Disponenten,', 'Partner im Browser']},
+									{x: 0, y: 150, w: 220, h: 96, t: 'Gast', s: ['signierter Link,', 'kein Konto']},
+									{x: 0, y: 280, w: 220, h: 96, t: 'Android-App', s: ['Fahrer, Disponenten,', 'Einlass · Expo']},
+									{x: 290, y: 20, w: 150, h: 356, t: 'nginx-proxy', s: ['TLS', 'ein Host', 'je Projekt']},
+									{x: 510, y: 280, w: 330, h: 96, t: 'Worker', s: ['messenger:consume async', '+ Scheduler (2 Zeitpläne)']},
+									{x: 910, y: 20, w: 210, h: 120, t: 'PostgreSQL 18', s: ['+ PostGIS', 'via PgBouncer (Session)']},
+									{x: 910, y: 170, w: 210, h: 100, t: 'Redis', s: ['Queue · Cache', 'App-Tokens']},
+									{x: 290, y: 440, w: 250, h: 92, t: 'Mercure', s: ['SSE-Hub', 'ein Topic pro Benutzer']},
+									{x: 590, y: 440, w: 250, h: 92, t: 'LiveKit', s: ['WebRTC-Audio, TURN', 'Walkie-Talkie']},
+								] %}
+								{% for b in boxes %}
+									<g class="g-box">
+										<rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="12"/>
+										<text class="g-title" x="{{ b.x + 18 }}" y="{{ b.y + 32 }}">{{ b.t }}</text>
+										{% for line in b.s %}<text class="g-sub" x="{{ b.x + 18 }}" y="{{ b.y + 58 + loop.index0 * 21 }}">{{ line }}</text>{% endfor %}
+									</g>
+								{% endfor %}
+
+								<g class="g-box g-box--core">
+									<rect x="510" y="20" width="330" height="230" rx="12"/>
+									<text class="g-title" x="528" y="52">Apache → PHP-FPM</text>
+									<text class="g-sub" x="528" y="78">Symfony, ein Monolith</text>
+									{% for chip in ['Backoffice: EasyAdmin, Turbo', '/api/mobile: Bearer-Token', 'Webhooks: Twilio-Signatur'] %}
+										<rect class="g-chip" x="528" y="{{ 98 + loop.index0 * 46 }}" width="294" height="36" rx="8"/>
+										<text class="g-chip-text" x="544" y="{{ 122 + loop.index0 * 46 }}">{{ chip }}</text>
+									{% endfor %}
+								</g>
+
+								{% set ext = [['Twilio', 'WhatsApp · SMS · Anrufe'], ['Firebase (FCM)', 'Push an die App'], ['Microsoft Graph', 'E-Mail'], ['Google Maps', 'Routen · Geocoding'], ['GVA-API · AeroDataBox', 'Flugdaten'], ['Torsystem', 'Zutrittsrechte']] %}
+								{% for e in ext %}
+									<g class="g-box g-box--ext">
+										<rect x="1180" y="{{ 20 + loop.index0 * 61 }}" width="196" height="50" rx="10"/>
+										<text class="g-ext-title" x="1194" y="{{ 41 + loop.index0 * 61 }}">{{ e[0] }}</text>
+										<text class="g-ext-sub" x="1194" y="{{ 61 + loop.index0 * 61 }}">{{ e[1] }}</text>
+									</g>
+								{% endfor %}
+
+								<text class="g-note" x="910" y="470">Docker Compose je Umgebung</text>
+								<text class="g-note" x="910" y="496">Web und Worker getrennt betrieben</text>
+								<text class="g-note" x="910" y="522">Karten und Flugdaten auch direkt im Request</text>
+							</g>
+						</svg>
+						<template data-notes>{{ 'graph.notes'|trans|raw }}</template>
+					</section>
+
+<section data-appendix class="slide" {{ deck.slide_attrs(19, 'appendix', 'data.title'|trans) }}>
+						<h2 class="headline">{{ 'data.title'|trans }}</h2>
+						<div class="er-layout">
+							<svg class="er" viewBox="0 0 820 540" role="img" aria-label="{{ 'data.aria'|trans }}">
+								<g class="er__edges">
+									<line x1="150" y1="90" x2="340" y2="210"/>
+									<line x1="680" y1="90" x2="480" y2="210"/>
+									<line x1="220" y1="55" x2="300" y2="55"/>
+									<line x1="220" y1="270" x2="300" y2="270"/>
+									<line x1="520" y1="245" x2="600" y2="205"/>
+									<line x1="520" y1="285" x2="600" y2="305"/>
+									<line x1="490" y1="320" x2="600" y2="405"/>
+									<line x1="410" y1="320" x2="410" y2="430"/>
+									<line class="er__dashed" x1="220" y1="465" x2="330" y2="320"/>
+								</g>
+								<g class="er__labels">
+									<text x="150" y="170">erstellt von</text>
+									<text x="600" y="148">Fahrer</text>
+									<text x="236" y="44">1:n</text>
+									<text x="228" y="260">von/nach</text>
+									<text x="540" y="214">1:n</text>
+									<text x="540" y="284">1:n</text>
+									<text x="530" y="380">1:n</text>
+									<text x="420" y="390">1:1</text>
+									<text x="176" y="400">Audit</text>
+								</g>
+								{% set ents = [
+									{x: 20, y: 20, t: 'User', s: 'Rollen, OwnerInterface'},
+									{x: 300, y: 20, t: 'Gala, Attendance', s: 'Eventanmeldungen'},
+									{x: 600, y: 20, t: 'UserDriver', s: 'Status, PostGIS-Punkt'},
+									{x: 20, y: 235, t: 'DefaultLocation', s: 'Orte, verbotene Paare'},
+									{x: 600, y: 170, t: 'StatusChange', s: 'Verlauf mit Zeitpunkt'},
+									{x: 600, y: 270, t: 'Dropoff', s: 'Zwischenstopps'},
+									{x: 600, y: 370, t: 'Flug-, Zugnummer', s: 'Ankunft, Verspätung'},
+									{x: 310, y: 430, t: 'Feedback', s: 'signierter Link'},
+									{x: 20, y: 430, t: 'Log', s: 'Änderung pro Feld'},
+								] %}
+								{% for e in ents %}
+									<g class="er__ent">
+										<rect x="{{ e.x }}" y="{{ e.y }}" width="200" height="70" rx="10"/>
+										<text class="er__name" x="{{ e.x + 16 }}" y="{{ e.y + 30 }}">{{ e.t }}</text>
+										<text class="er__sub" x="{{ e.x + 16 }}" y="{{ e.y + 54 }}">{{ e.s }}</text>
+									</g>
+								{% endfor %}
+								<g class="er__ent er__ent--core">
+									<rect x="300" y="200" width="220" height="120" rx="12"/>
+									<text class="er__name" x="318" y="238">Transportation</text>
+									<text class="er__sub" x="318" y="266">Zeiten, Strecke, Status</text>
+									<text class="er__sub" x="318" y="292">UUID für Gastlinks</text>
+								</g>
+							</svg>
+							<div class="code-stack">
+								<figure class="code-figure">
+									<figcaption>{{ 'data.owner'|trans }}</figcaption>
+									<pre class="code code--small"><code><span class="c">// CreatedByUserListener, gekürzt</span>
+prePersist: <mark>$entity->setCreatedByUser($user)</mark>;
+preUpdate:  <mark>$entity->setModifiedByUser($user)</mark>;
+<span class="c">// für jede Entität mit OwnerInterface</span></code></pre>
+								</figure>
+								<figure class="code-figure">
+									<figcaption>{{ 'data.gps'|trans }}</figcaption>
+									<pre class="code code--small"><code><span class="c">// DriverLocationService: kein ORM</span>
+UPDATE user_driver
+   SET location = <mark>ST_SetSRID(
+     ST_MakePoint(:lng, :lat), 4326)</mark>,
+       last_online = :now
+ WHERE id = :driverId</code></pre>
+								</figure>
+							</div>
+						</div>
+						<p class="footnote">{{ 'data.foot'|trans }}</p>
+						<template data-notes>{{ 'data.notes'|trans|raw }}</template>
+					</section>
+
+<section data-appendix class="slide" {{ deck.slide_attrs(20, 'appendix', 's04.title'|trans) }}>
+						<h2 class="headline">{{ 's04.title'|trans }}</h2>
+						<div class="roles">
+							<div class="roles__chain">
+								{% for role in ['admin', 'dispatcher', 'driver'] %}
+									<article class="role-card role-card--{{ role }}">
+										<h3>{{ ('role.' ~ role)|trans }} <code>{{ role_codes[role] }}</code></h3>
+										<p>{{ ('s04.' ~ role)|trans }}</p>
+									</article>
+									{% if not loop.last %}<p class="roles__inherits">{{ 's04.inherits'|trans }}</p>{% endif %}
+								{% endfor %}
+							</div>
+							<div class="roles__apart">
+								<p class="roles__apart-label">{{ 's04.separate'|trans }}</p>
+								{% for role in ['partner', 'agent'] %}
+									<article class="role-card role-card--{{ role }}">
+										<h3>{{ ('role.' ~ role)|trans }} <code>{{ role_codes[role] }}</code></h3>
+										<p>{{ ('s04.' ~ role)|trans }}</p>
+									</article>
+								{% endfor %}
+								<pre class="code code--small"><code><span class="c">security.yaml</span>
+role_hierarchy:
+  ROLE_ADMIN:      [ROLE_USER, ROLE_DISPATCHER, ROLE_DRIVER]
+  ROLE_DISPATCHER: [ROLE_DRIVER]</code></pre>
+							</div>
+						</div>
+						<template data-notes>{{ 's04.notes'|trans|raw }}</template>
+					</section>
+
+{% set rides = [
+						{id: 1042, time: '08:15', route: 'GVA Airport → Hôtel des Bergues', pax: 'M. Keller', by: 'Atelier Nord', driver: 'Driver 1', status: 'Scheduled', roles: 'admin dispatcher driver partner'},
+						{id: 1043, time: '09:00', route: 'Hôtel Président → Watchland, Genthod', pax: 'L. Rossi', by: 'Atelier Nord', driver: 'Driver 2', status: 'Heading to Pickup', roles: 'admin dispatcher partner'},
+						{id: 1044, time: '10:30', route: 'Gare Cornavin → Watchland, Genthod', pax: 'S. Weber', by: 'Maison Sud', driver: 'Driver 1', status: 'Awaiting Passenger', roles: 'admin dispatcher driver'},
+						{id: 1045, time: '12:45', route: 'Watchland, Genthod → GVA Airport', pax: 'A. Dubois', by: 'Maison Sud', driver: '–', status: 'Pending', roles: 'admin dispatcher'},
+						{id: 1046, time: '19:00', route: 'Hôtel des Bergues → Gala venue', pax: 'M. Keller', by: 'Atelier Nord', driver: 'Driver 2', status: 'Scheduled', roles: 'admin dispatcher partner'},
+						{id: 1047, time: '23:30', route: 'Gala venue → Hôtel Président', pax: 'N. Favre', by: 'Maison Sud', driver: 'Driver 1', status: 'Scheduled', roles: 'admin dispatcher driver'},
+					] %}
+					<section data-appendix class="slide" {{ deck.slide_attrs(21, 'appendix', 's06.title'|trans) }}>
+						<div class="lens" data-presentation-target="lens" data-lens="admin">
+							<div class="lens__top">
+								<h2 class="headline">{{ 's06.title'|trans }}</h2>
+								<div class="lens__chips" role="group" aria-label="{{ 's06.hint'|trans }}">
+									{% for role in roles %}
+										<button type="button" class="chip chip--{{ role }}" aria-pressed="{{ loop.first ? 'true' : 'false' }}"
+											data-action="presentation#selectRole" data-presentation-role-param="{{ role }}" data-presentation-target="lensButton">
+											<span class="chip__key">{{ loop.index }}</span>{{ ('role.' ~ role)|trans }}
+										</button>
+									{% endfor %}
+								</div>
+							</div>
+
+							<div class="lens__board">
+								<div class="lens__table-wrap" data-roles="admin dispatcher driver partner">
+									<table class="board">
+										<caption class="sr-only">{{ 's06.title'|trans }}, {{ 'meta.sample'|trans }}</caption>
+										<thead>
+											<tr>
+												<th scope="col">{{ 's06.ride'|trans }}</th>
+												<th scope="col">{{ 's06.time'|trans }}</th>
+												<th scope="col">{{ 's06.route'|trans }}</th>
+												<th scope="col">{{ 's06.passenger'|trans }}</th>
+												<th scope="col">{{ 's06.booked_by'|trans }}</th>
+												<th scope="col">{{ 's06.col_driver'|trans }}</th>
+												<th scope="col">{{ 's06.status'|trans }}</th>
+												<th scope="col">{{ 's06.actions'|trans }}</th>
+											</tr>
+										</thead>
+										<tbody>
+											{% for ride in rides %}
+												<tr data-roles="{{ ride.roles }}">
+													<td class="board__id">#{{ ride.id }}</td>
+													<td data-edit="admin dispatcher partner">{{ ride.time }}</td>
+													<td data-edit="admin dispatcher partner">{{ ride.route }}</td>
+													<td data-edit="admin dispatcher partner">{{ ride.pax }}</td>
+													<td>{{ ride.by }}</td>
+													<td data-edit="admin dispatcher">{{ ride.driver }}</td>
+													<td data-edit="admin dispatcher driver"><span class="status">{{ ride.status }}</span></td>
+													<td class="board__actions">
+														<span data-roles="admin dispatcher partner">{{ 'action.edit'|trans }}</span>
+														<span data-roles="admin dispatcher">{{ 'action.assign'|trans }}</span>
+														<span data-roles="driver">{{ 'action.status'|trans }}</span>
+														<span data-roles="admin dispatcher">{{ 'action.cancel'|trans }}</span>
+														<span data-roles="admin">{{ 'action.delete'|trans }}</span>
+														<span data-roles="admin">{{ 'action.history'|trans }}</span>
+													</td>
+												</tr>
+											{% endfor %}
+										</tbody>
+									</table>
+									<p class="lens__sample"><span class="lens__swatch"></span>{{ 's06.editable'|trans }}. {{ 'meta.sample'|trans }}</p>
+								</div>
+								<div class="lens__forbidden" data-roles="agent" hidden>
+									<p>{{ 's06.forbidden'|trans }}</p>
+								</div>
+							</div>
+
+							<div class="lens__explain">
+								{% for role in roles %}
+									<p class="lens__text" data-roles="{{ role }}" {{ loop.first ? '' : 'hidden' }}>{{ ('s06.' ~ role)|trans }}</p>
+								{% endfor %}
+								<div class="lens__layers">
+									<span class="lens__layers-label">{{ 's06.enforced'|trans }}</span>
+									<span class="layer-pill" data-edit="agent">{{ 'layer.url'|trans }}</span>
+									<span class="layer-pill" data-edit="driver partner">{{ 'layer.rows'|trans }}</span>
+									<span class="layer-pill" data-edit="driver partner">{{ 'layer.record'|trans }}</span>
+									<span class="layer-pill" data-edit="dispatcher driver partner">{{ 'layer.fields'|trans }}</span>
+								</div>
+							</div>
+						</div>
+						<template data-notes>{{ 's06.notes'|trans|raw }}</template>
+					</section>
+
+<section data-appendix class="slide" {{ deck.slide_attrs(22, 'appendix', 's11.title'|trans) }}>
+						<h2 class="headline">{{ 's11.title'|trans }}</h2>
+						<div class="split">
+							<div>
+								<p class="body-lg">{{ 's11.body'|trans }}</p>
+								<ul class="plain-list">
+									<li>{{ 's11.i1'|trans }}</li>
+									<li>{{ 's11.i2'|trans }}</li>
+									<li>{{ 's11.i3'|trans }}</li>
+								</ul>
+							</div>
+							<div>
+								<pre class="code"><code><span class="c">// TransportationClientRequestTokenService</span>
+return hash_hmac('sha256',
+    implode('|', [$action, $ride->getId(), $ride->getUuid()]),
+    $kernelSecret);
+
+<span class="c">// on use</span>
+return hash_equals($this->generateToken($ride, $action), $token);</code></pre>
+								<p class="takeaway">{{ 's11.takeaway'|trans }}</p>
+							</div>
+						</div>
+						<template data-notes>{{ 's11.notes'|trans|raw }}</template>
+					</section>
+
+<section data-appendix class="slide" {{ deck.slide_attrs(23, 'appendix', 's16.title'|trans) }}>
+						<h2 class="headline">{{ 's16.title'|trans }}</h2>
+						<div class="split">
+							<div>
+								<p class="body-lg">{{ 's16.body'|trans }}</p>
+								<p class="takeaway">{{ 's16.takeaway'|trans }}</p>
+							</div>
+							<figure class="audit">
+								<figcaption>{{ 'meta.sample'|trans }}</figcaption>
+								<dl>
+									<dt>Target</dt><dd>Transportation #1044</dd>
+									<dt>Action</dt><dd>update</dd>
+									<dt>User</dt><dd>driver1@example.ch <span class="role-tag role-tag--driver">{{ 'role.driver'|trans }}</span></dd>
+									<dt>status</dt><dd><del>Awaiting Passenger</del> → In Progress</dd>
+									<dt>status_changed_at</dt><dd><del>10:34:12</del> → 10:41:57</dd>
+								</dl>
+								<pre class="code code--small"><code>preUpdate()  → queue change set
+postFlush()  → persist queued logs, flush once</code></pre>
+							</figure>
+						</div>
+						<template data-notes>{{ 's16.notes'|trans|raw }}</template>
+					</section>
+					<header class="stage__chrome" aria-hidden="true">
+						<span data-presentation-target="chapter"></span>
+						<span data-presentation-target="counter"></span>
+					</header>
+					<div class="stage__progress" aria-hidden="true">
+						{% for chapter in ['intro', 'architecture', 'decisions', 'reflection', 'appendix'] %}
+							<span class="progress__segment" data-presentation-target="progress" data-chapter="{{ chapter }}"></span>
+						{% endfor %}
+					</div>
+				</div>
+			</main>
+
+			<aside class="presenter" {{ presenter ? '' : 'hidden' }}>
+				<div class="presenter__timer">
+					<p><span class="presenter__label">{{ 'presenter.elapsed'|trans }}</span><span class="presenter__clock" data-presentation-target="timer">0:00</span></p>
+					<p class="presenter__target">{{ 'presenter.target'|trans }} · <span data-presentation-target="counter"></span></p>
+					<button type="button" class="control" data-action="presentation#resetTimer">{{ 'presenter.reset'|trans }}</button>
+				</div>
+				<p class="presenter__next"><span class="presenter__label">{{ 'presenter.next'|trans }}</span><span data-presentation-target="nextTitle" data-end-label="{{ 'presenter.end'|trans }}"></span></p>
+				<div class="presenter__notes">
+					<p class="presenter__label">{{ 'presenter.notes'|trans }}</p>
+					<div data-presentation-target="notes"></div>
+				</div>
+			</aside>
+		</div>
+
+		<nav class="controls" aria-label="{{ 'meta.title'|trans }}">
+			<button type="button" class="control" data-action="presentation#toggleAppendix">{{ 'meta.appendix'|trans }}</button>
+<button type="button" class="control control--icon" data-action="presentation#previous" aria-label="{{ 'meta.previous'|trans }}" title="{{ 'meta.previous'|trans }}">‹</button>
+			<button type="button" class="control control--icon" data-action="presentation#next" aria-label="{{ 'meta.next'|trans }}" title="{{ 'meta.next'|trans }}">›</button>
+			{% if not presenter %}
+				<button type="button" class="control" data-action="presentation#openPresenter">{{ 'meta.presenter'|trans }}</button>
+			{% endif %}
+			<button type="button" class="control" data-action="presentation#toggleFullscreen">{{ 'meta.fullscreen'|trans }}</button>
+			<form class="control-form" action="{{ path('app_logout') }}" method="post"><input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}"><button class="control" type="submit">{{ 'meta.sign_out'|trans }}</button></form>
+		</nav>
+		<p class="sr-only">{{ 'meta.keys'|trans }}</p>
+	</body>
+</html>
