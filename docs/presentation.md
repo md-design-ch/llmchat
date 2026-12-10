@@ -1,7 +1,7 @@
 # Project presentation (/chat/presentation)
 
 A German browser slide deck for a technical interview about WPHH Registration.
-The main talk has 15 slides (about 25 minutes plus questions); eight appendix slides
+The main talk has 15 slides (about 25 minutes plus questions); seven appendix slides
 support follow-up questions. It is static and does not connect to WPHH or read its data.
 
 ## Narrative
@@ -12,15 +12,15 @@ Start with the constraints and one product screenshot, then explain:
 2. Where synchronous persistence, queued delivery and live views have different guarantees.
 3. Why status policies, opaque mobile tokens, authorization scopes and direct GPS writes fit their tasks.
 4. What those decisions cost in consistency, coupling, failure handling and operations.
-5. Which improvements come first and how to verify them.
+5. What earlier planning for a mobile app would change: React for the web and a shared Symfony API, reducing parallel client integrations.
 
 Presenter notes include alternatives, limitations and questions to explore. Reasons are
 present-day architectural explanations, not claims that historical ADRs exist. State personal
 ownership precisely during the interview. Do not invent usage, latency, uptime or business
 impact figures: the repository alone does not establish them.
 
-The main talk ends at questions. Role demonstrations, detailed infrastructure, additional
-screenshots, signed links and audit internals live in the appendix. The role demonstration
+The main talk ends with a simple thank-you, without suggested interview questions. Role demonstrations, detailed infrastructure, additional
+screenshots and audit internals live in the appendix. The role demonstration
 illustrates intended behavior using sample data; it is not a live authorization test.
 
 ## Sources and factual boundaries
@@ -75,11 +75,11 @@ production container. Normal deployment builds and recreates the fpm service.
 ## Presenting
 
 - Arrow keys, Page Up/Down or a clicker move through the main talk. Forward navigation stops
-  at questions, without automatically entering the appendix.
-- `A` or **Anhang / Vortrag** toggles between the appendix and the questions slide.
-  `Escape` returns from the appendix to questions.
-- `Home` opens the title. `End` opens questions in the main talk or the last appendix slide.
-- A URL hash such as `#6` opens that physical slide, including appendix slides `#16`–`#23`.
+  at the closing slide, without automatically entering the appendix.
+- `A` or **Anhang / Vortrag** toggles between the appendix and the closing slide.
+  `Escape` returns from the appendix to the closing slide.
+- `Home` opens the title. `End` opens the closing slide in the main talk or the last appendix slide.
+- A URL hash such as `#6` opens that physical slide, including appendix slides `#16`–`#22`.
 - `P` opens presenter notes, next slide and a timer. Navigation and role selection sync
   between windows through BroadcastChannel.
 - `F` toggles fullscreen. Keys `1`–`5` switch roles on appendix slide 21.
@@ -89,6 +89,6 @@ production container. Normal deployment builds and recreates the fpm service.
 
 Render using the installed Twig and Translation components; lint Twig, YAML and PHP inside
 a PHP container. Check the rendered main and presenter views in a browser, including all
-23 slides, image loading, slide bounds, keyboard navigation, the explicit appendix boundary,
+22 slides, image loading, slide bounds, keyboard navigation, the explicit appendix boundary,
 deep links and role selection. A static preview can validate layout and navigation without
 changing the running application or bypassing its authentication routes.

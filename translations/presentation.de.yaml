@@ -166,21 +166,9 @@ s07:
     abweisen.'
   menu: 'Entscheid: Bereich, Datenumfang und Aktion getrennt prüfen. Preis: verteilte Prüfungen; eine Rollen- und
     Endpunkt-Testmatrix muss sie zusammenhalten.'
-  notes: '<p>Ca. 90 Sekunden. Unterschied zwischen grobem RBAC und objektbezogenen Regeln erklären: Partner sehen
-    selbst erfasste Fahrten, Fahrer zugewiesene Fahrten.</p><p>Der Ist-Zustand verteilt Checks auf access_control,
-    QueryBuilder, Voter und Controller. Das ist kein Beweis einer lückenlosen Durchsetzung. Bekannte Randfälle:
-    Fahrer ohne Profil im Zeilenfilter, direkte Rollenarrays statt Hierarchie. Als gezielte Verbesserung nennen:
-    zentrale Scopes und Tests für direkte Objektzugriffe und manipulierte Schreibanfragen.</p>'
-s11:
-  title: Zugriff für Menschen ohne Konto
-  body: Fahrgäste melden sich nie an. Trotzdem bestätigen sie Fahrten, fordern einen Fahrer an und geben Feedback.
-  i1: 'Signierte Links: ein HMAC über Aktion, Fahrt-ID und Fahrt-UUID. Ein Link kann genau eine Sache an einer Fahrt.'
-  i2: Twilio-Webhooks werden abgelehnt, wenn die Signatur nicht zur öffentlichen URL passt.
-  i3: hash_equals vergleicht die Signatur. Ablaufzeit und Widerruf sind zusätzliche, separat zu entscheidende Eigenschaften.
-  takeaway: Ein Link ist eine Berechtigung. Gib ihm den kleinsten Umfang, der funktioniert.
-  notes: <p>Der HMAC bindet Aktion, Fahrt-ID und UUID. Das erlaubt Zugriff ohne Gastkonto. Der gezeigte Token enthält
-    keine eigene Ablaufzeit und keinen Einmalverbrauch. Für zeitlich begrenzte oder widerrufbare Rechte wäre zusätzlicher
-    Zustand nötig.</p>
+  notes: <p>Bereichsrechte, sichtbare Datensätze und erlaubte Änderungen sind getrennte Fragen. Partner sehen selbst
+    erfasste Fahrten, Fahrer zugewiesene Fahrten. Die Prüfung findet im Backend statt; ausgeblendete Felder und
+    Buttons dienen der Bedienung.</p>
 s14:
   title: Zustellung ist ein eigener Prozess
   s1_title: Stabile Identität
@@ -225,39 +213,29 @@ s16:
     wie GPS umgehen diese Listener. Den Audit-Umfang deshalb ausdrücklich definieren. Keine pauschale rechtliche
     Pflicht oder Manipulationssicherheit behaupten.</p>
 revisit:
-  title: Weiterentwicklung nach Risiko priorisieren
-  fix: Konkreter nächster Schritt
-  a_title: 1 · Datenzugriff absichern
-  a_body: Abfragefilter und Objektprüfungen sind auf Controller und Voter verteilt. Ein übersehener Randfall kann
-    fremde Fahrten sichtbar machen.
-  a_fix: Scopes zentralisieren; Rollen, fehlende Fahrerprofile und direkte Lese-/Schreibzugriffe testen.
-  b_title: 2 · Fehlgeschlagene Jobs behalten
-  b_body: Ein Failure-Transport ist nicht konfiguriert. Nach ausgeschöpften Retries fehlt ein definierter Weg zur
-    Wiederaufnahme.
-  b_fix: Failure-Transport, Alarmierung und kontrolliertes Replay einführen.
-  c_title: 3 · Speichern und Einreihen verbinden
-  c_body: PostgreSQL und Redis bilden keine gemeinsame Transaktion. Queue-Persistenz allein schliesst diese Lücke
-    nicht.
-  c_fix: Outbox mit der Geschäftsänderung committen; idempotente Verarbeitung und Redis-Dauerhaftigkeit prüfen.
-  d_title: 4 · Seiteneffekte expliziter machen
-  d_body: Doctrine-Listener sparen Wiederholung, verstecken aber Ablauf und Reihenfolge. Das erschwert die Beurteilung
-    von Fehlerfällen.
-  d_fix: Statusänderung in einem Anwendungsdienst bündeln; Policy- und Integrationstests für Fehlergrenzen ergänzen.
-  notes: '<p>Ca. 2 Minuten. Die Reihenfolge folgt möglichem Schaden: fremde Daten, verlorene Arbeit, unvollständige
-    Abläufe, dann strukturelle Wartbarkeit.</p><p>Keine pauschale Neuentwicklung vorschlagen. Jede Änderung hat
-    einen beobachtbaren Erfolgsnachweis: Zugriff verweigert, fehlgeschlagener Job wiederaufnehmbar, Outbox nach
-    Crash verarbeitet, Seiteneffekt im Test nachvollziehbar.</p>'
+  title: Was ich beim nächsten Mal früher klären würde
+  h1: Mobile Nutzung früh abklären
+  b1: 'Schon bei der Anforderungsaufnahme fragen: Ist eine mobile App später geplant? Diese Perspektive beeinflusst
+    die Frontend-Architektur.'
+  h2: Der heutige Mehraufwand
+  b2: Die App nutzt eigene API-Endpunkte, das Web eigene Stimulus-Controller. Ähnliche Abläufe werden in zwei Client-Pfaden
+    umgesetzt und getestet.
+  h3: Mein Ansatz mit diesem Wissen
+  b3: Bei absehbarer App-Nutzung würde ich direkt mit React im Web und PHP / Symfony als API-Backend starten. Web
+    und App nutzen denselben API-Vertrag.
+  h4: Die bewusste Abwägung
+  b4: Ein API-orientierter Ansatz braucht am Anfang mehr Planung. Später reduziert er parallele Anbindungen; Web
+    und native App behalten ihre eigene Oberfläche.
+  takeaway: 'Die wichtigste Änderung: künftige Clients früher besprechen und ihre gemeinsame Schnittstelle von Anfang
+    an planen.'
+  notes: '<p>Meine persönliche Rückschau: Ich würde früher fragen, ob eine mobile App geplant ist. Mit dieser Anforderung
+    hätte ich React für das Web und Symfony als API-Backend von Anfang an eingeplant.</p><p>Heute entstehen zusätzliche
+    Aufwände durch mobile API-Endpunkte und separate Stimulus-Controller für das Web. Ein gemeinsamer API-Vertrag
+    würde die Anbindung vereinheitlichen. React im Web und React Native in der App bedeuten trotzdem nicht automatisch
+    dieselben UI-Komponenten. Die fachlichen Regeln bleiben im Symfony-Backend.</p>'
 close:
-  title: Welche Grenze vertiefen wir?
-  lead: 'Die Architektur lässt sich an drei Entscheidungen diskutieren:'
-  q1: 'Gemeinsamer Anwendungskern: Regeln teilen, Releases koppeln.'
-  q2: 'Asynchrone Zustellung: Wartezeit entkoppeln, Fehler sichtbar machen.'
-  q3: 'Eigene Pfade für Live-Tafel, Standort und Audio: passende Mechanismen, mehr Betriebsaufwand.'
-  thanks: Danke.
-  notes: '<p>Hier endet der Vortrag. Zeit für Fragen lassen. A oder «Anhang / Vortrag» öffnet die Detailfolien;
-    Escape kehrt hierher zurück.</p><p>Für eine Vertiefung den passenden Code öffnen: Status-Policy, DeliveryTracker
-    oder LiveUpdateListener. Den eigenen Anteil und den Unterschied zwischen Implementierung, heutiger Begründung
-    und geplantem nächsten Schritt präzise benennen.</p>'
+  title: Vielen Dank.
+  notes: <p>Hier endet der Vortrag. A öffnet bei Bedarf den Anhang; Escape kehrt zur Abschlussfolie zurück.</p>
 constraints:
   title: Die Anforderungen bestimmen die Architektur
   h1: Ein fixes Eventdatum

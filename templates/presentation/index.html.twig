@@ -314,29 +314,23 @@ UPDATE user_driver
 </section>
 
 <section class="slide" {{ deck.slide_attrs(14, 'reflection', 'revisit.title'|trans) }}>
-						<h2 class="headline">{{ 'revisit.title'|trans }}</h2>
-						<div class="findings">
-							{% for f in ['a', 'b', 'c', 'd'] %}
-								<article class="finding">
-									<h3>{{ ('revisit.' ~ f ~ '_title')|trans }}</h3>
-									<p>{{ ('revisit.' ~ f ~ '_body')|trans|raw }}</p>
-									<p class="finding__fix"><strong>{{ 'revisit.fix'|trans }}:</strong> {{ ('revisit.' ~ f ~ '_fix')|trans }}</p>
-								</article>
-							{% endfor %}
-						</div>
-						<template data-notes>{{ 'revisit.notes'|trans|raw }}</template>
-					</section>
+    <h2 class="headline">{{ 'revisit.title'|trans }}</h2>
+    <div class="values">
+        {% for n in 1..4 %}
+            <article class="value">
+                <h3>{{ ('revisit.h' ~ n)|trans }}</h3>
+                <p>{{ ('revisit.b' ~ n)|trans }}</p>
+            </article>
+        {% endfor %}
+    </div>
+    <p class="takeaway">{{ 'revisit.takeaway'|trans }}</p>
+    <template data-notes>{{ 'revisit.notes'|trans|raw }}</template>
+</section>
 
 <section class="slide slide--close" {{ deck.slide_attrs(15, 'reflection', 'close.title'|trans) }}>
 						<div class="close__copy">
 							<h2 class="display display--md">{{ 'close.title'|trans }}</h2>
-							<p class="lead">{{ 'close.lead'|trans }}</p>
-							<ul class="questions">
-								<li>{{ 'close.q1'|trans }}</li>
-								<li>{{ 'close.q2'|trans }}</li>
-								<li>{{ 'close.q3'|trans }}</li>
-							</ul>
-							<p><button type="button" class="appendix-link" data-action="presentation#toggleAppendix">{{ 'meta.appendix'|trans }}</button></p><p class="close__thanks">{{ 'close.thanks'|trans }} <span>Davis Miljantejs</span></p>
+							<p><button type="button" class="appendix-link" data-action="presentation#toggleAppendix">{{ 'meta.appendix'|trans }}</button></p><p class="byline">Davis Miljantejs</p>
 						</div>
 						<div class="close__straps" aria-hidden="true">
 							{% for role in roles %}<span class="close__strap close__strap--{{ role }}"></span>{% endfor %}
@@ -644,32 +638,7 @@ role_hierarchy:
 						<template data-notes>{{ 's06.notes'|trans|raw }}</template>
 					</section>
 
-<section data-appendix class="slide" {{ deck.slide_attrs(22, 'appendix', 's11.title'|trans) }}>
-						<h2 class="headline">{{ 's11.title'|trans }}</h2>
-						<div class="split">
-							<div>
-								<p class="body-lg">{{ 's11.body'|trans }}</p>
-								<ul class="plain-list">
-									<li>{{ 's11.i1'|trans }}</li>
-									<li>{{ 's11.i2'|trans }}</li>
-									<li>{{ 's11.i3'|trans }}</li>
-								</ul>
-							</div>
-							<div>
-								<pre class="code"><code><span class="c">// TransportationClientRequestTokenService</span>
-return hash_hmac('sha256',
-    implode('|', [$action, $ride->getId(), $ride->getUuid()]),
-    $kernelSecret);
-
-<span class="c">// on use</span>
-return hash_equals($this->generateToken($ride, $action), $token);</code></pre>
-								<p class="takeaway">{{ 's11.takeaway'|trans }}</p>
-							</div>
-						</div>
-						<template data-notes>{{ 's11.notes'|trans|raw }}</template>
-					</section>
-
-<section data-appendix class="slide" {{ deck.slide_attrs(23, 'appendix', 's16.title'|trans) }}>
+<section data-appendix class="slide" {{ deck.slide_attrs(22, 'appendix', 's16.title'|trans) }}>
 						<h2 class="headline">{{ 's16.title'|trans }}</h2>
 						<div class="split">
 							<div>

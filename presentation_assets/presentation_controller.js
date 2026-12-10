@@ -57,7 +57,7 @@ export default class extends Controller {
     // Navigation
 
     next() {
-        // End the talk at questions; the appendix is opened explicitly.
+        // End the talk at the closing slide; the appendix is opened explicitly.
         if (this.index !== this.mainCount - 1) this.goto(this.index + 1);
     }
 
