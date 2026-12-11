@@ -131,39 +131,6 @@ s10:
   notes: '<p>Warum nicht JWT? Widerruf. Ein Redis-Lookup pro Anfrage ist günstig, und Abmelden meldet wirklich ab.</p>
 
     '
-concerns:
-  title: Was jedes Feature richtig machen muss
-  concern: Thema
-  how: Wie
-  where: Wo im Code
-  c1: Authentifizierung
-  h1: Session-Login im Web, zustandslose Bearer-Tokens für die App, ein User-Checker für beide.
-  p1: security.yaml, MobileAuthenticator, UserChecker
-  c2: Autorisierung
-  h2: URL-Regeln, Zeilenfilter, Datensatz-Voter, Feldregeln.
-  p2: access_control, CRUD-Controller, EntityOwnerVoter
-  c3: Besitz
-  h3: Erstellender und ändernder Benutzer bei jedem Schreiben gesetzt.
-  p3: CreatedByUserListener, OwnerInterface
-  c4: Audit
-  h4: Änderungen pro Feld, geschrieben nach dem Flush.
-  p4: LogListener, AuditLogFactory
-  c5: Validierung
-  h5: 'Eigene Constraints: verbotene Streckenpaare, Fahrdistanz, Telefonnummern, Galaabend auf 235 begrenzt.'
-  p5: src/Validator
-  c6: Echtzeit
-  h6: Turbo Streams über Mercure, ein Topic pro Benutzer.
-  p6: TransportationLiveUpdateListener
-  c7: Benachrichtigungen
-  h7: Message-Bus mit Schalter, asynchrone Handler, Zustellverfolgung.
-  p7: SmsNotificationGateMessageBus, Messenger
-  c8: Zeitpläne
-  h8: Prüfläufe alle 30 Sekunden bis 5 Minuten, nächtliches Backup.
-  p8: MainSchedule
-  notes: '<p>Die Karte für das nächste Kapitel. Jede Zeile bekommt eine Folie; Autorisierung mehrere, weil dort
-    die Fehler lagen.</p>
-
-    '
 s04:
   title: Fünf Rollen, und nur manche erben
   admin: 'Alles: Benutzer, Einstellungen, Audit-Log, Backups. Erbt Disponent, Fahrer und Partnerfirma.'
@@ -239,16 +206,6 @@ s08:
     <p>Dann: «Und das ist an beiden falsch.»</p>
 
     '
-s11:
-  title: Zugriff für Menschen ohne Konto
-  body: Fahrgäste melden sich nie an. Trotzdem bestätigen sie Fahrten, fordern einen Fahrer an und geben Feedback.
-  i1: 'Signierte Links: ein HMAC über Aktion, Fahrt-ID und Fahrt-UUID. Ein Link kann genau eine Sache an einer Fahrt.'
-  i2: Twilio-Webhooks werden abgelehnt, wenn die Signatur nicht zur öffentlichen URL passt.
-  i3: Tokens werden mit hash_equals verglichen, die Antwortzeit verrät also nichts.
-  takeaway: Ein Link ist eine Berechtigung. Gib ihm den kleinsten Umfang, der funktioniert.
-  notes: '<p>Beispiel: Ein Fahrgast bestätigt die Abholung über einen WhatsApp-Link, ohne Konto.</p>
-
-    '
 s13:
   title: Live-Updates, nur für die Richtigen
   i1: Turbo Streams über Mercure aktualisieren Tafeln ohne Neuladen.
@@ -287,16 +244,6 @@ s15:
   scheduler: Der Scheduler prüft Wartezeiten alle 30 Sekunden und sichert die Datenbank jede Nacht um 01:00 Zürcher
     Zeit.
   notes: '<p>TransportationDriverStatusPolicy: rund 40 Zeilen, mit eigenem Unit-Test, von beiden Frontends genutzt.</p>
-
-    '
-s16:
-  title: Wer hat was wann geändert
-  body: Ein Doctrine-Listener speichert pro Feld, was sich bei Anmeldungen, Fahrten, Benutzern und Badges geändert
-    hat. Er sammelt die Einträge während des Flush und schreibt sie danach, damit Logging nie einen Flush im Flush
-    auslöst.
-  takeaway: Bei Personendaten gehört das Audit-Log zur Funktion. Lesen dürfen es nur Admins.
-  notes: '<p>Datenschutz: Bei Personendaten unter dem revidierten Datenschutzgesetz ist nachvollziehbar, wer einen
-    Datensatz geändert hat, keine Option.</p>
 
     '
 s17:

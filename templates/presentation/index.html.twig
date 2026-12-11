@@ -287,30 +287,7 @@ hash_equals($stored['password'], hash('sha256', $user->getPassword()));</code></
 						<template data-notes>{{ 's10.notes'|trans|raw }}</template>
 					</section>
 
-<section class="slide" {{ deck.slide_attrs(9, 'concerns', 'concerns.title'|trans) }}>
-						<h2 class="headline">{{ 'concerns.title'|trans }}</h2>
-						<table class="decisions decisions--compact">
-							<thead>
-								<tr>
-									<th scope="col">{{ 'concerns.concern'|trans }}</th>
-									<th scope="col">{{ 'concerns.how'|trans }}</th>
-									<th scope="col">{{ 'concerns.where'|trans }}</th>
-								</tr>
-							</thead>
-							<tbody>
-								{% for n in 1..8 %}
-									<tr>
-										<th scope="row">{{ ('concerns.c' ~ n)|trans }}</th>
-										<td>{{ ('concerns.h' ~ n)|trans }}</td>
-										<td class="where">{{ ('concerns.p' ~ n)|trans }}</td>
-									</tr>
-								{% endfor %}
-							</tbody>
-						</table>
-						<template data-notes>{{ 'concerns.notes'|trans|raw }}</template>
-					</section>
-
-<section class="slide" {{ deck.slide_attrs(10, 'concerns', 's04.title'|trans) }}>
+<section class="slide" {{ deck.slide_attrs(9, 'concerns', 's04.title'|trans) }}>
 						<h2 class="headline">{{ 's04.title'|trans }}</h2>
 						<div class="roles">
 							<div class="roles__chain">
@@ -347,7 +324,7 @@ role_hierarchy:
 						{id: 1046, time: '19:00', route: 'Hôtel des Bergues → Gala venue', pax: 'M. Keller', by: 'Atelier Nord', driver: 'Driver 2', status: 'Scheduled', roles: 'admin dispatcher partner'},
 						{id: 1047, time: '23:30', route: 'Gala venue → Hôtel Président', pax: 'N. Favre', by: 'Maison Sud', driver: 'Driver 1', status: 'Scheduled', roles: 'admin dispatcher driver'},
 					] %}
-<section class="slide" {{ deck.slide_attrs(11, 'concerns', 's06.title'|trans) }}>
+<section class="slide" {{ deck.slide_attrs(10, 'concerns', 's06.title'|trans) }}>
 						<div class="lens" data-presentation-target="lens" data-lens="admin">
 							<div class="lens__top">
 								<h2 class="headline">{{ 's06.title'|trans }}</h2>
@@ -422,7 +399,7 @@ role_hierarchy:
 						<template data-notes>{{ 's06.notes'|trans|raw }}</template>
 					</section>
 
-<section class="slide" {{ deck.slide_attrs(12, 'concerns', 's07.title'|trans) }}>
+<section class="slide" {{ deck.slide_attrs(11, 'concerns', 's07.title'|trans) }}>
 						<h2 class="headline">{{ 's07.title'|trans }}</h2>
 						{% set checks = [
 							{key: 'url', stops: ['agent']},
@@ -446,7 +423,7 @@ role_hierarchy:
 						<template data-notes>{{ 's07.notes'|trans|raw }}</template>
 					</section>
 
-<section class="slide" {{ deck.slide_attrs(13, 'concerns', 's08.title'|trans) }}>
+<section class="slide" {{ deck.slide_attrs(12, 'concerns', 's08.title'|trans) }}>
 						<h2 class="headline">{{ 's08.title'|trans }}</h2>
 						<div class="split split--even">
 							<figure class="code-figure">
@@ -487,32 +464,7 @@ protected function voteOnAttribute(...): bool {
 						<template data-notes>{{ 's08.notes'|trans|raw }}</template>
 					</section>
 
-<section class="slide" {{ deck.slide_attrs(14, 'concerns', 's11.title'|trans) }}>
-						<h2 class="headline">{{ 's11.title'|trans }}</h2>
-						<div class="split">
-							<div>
-								<p class="body-lg">{{ 's11.body'|trans }}</p>
-								<ul class="plain-list">
-									<li>{{ 's11.i1'|trans }}</li>
-									<li>{{ 's11.i2'|trans }}</li>
-									<li>{{ 's11.i3'|trans }}</li>
-								</ul>
-							</div>
-							<div>
-								<pre class="code"><code><span class="c">// TransportationClientRequestTokenService</span>
-return hash_hmac('sha256',
-    implode('|', [$action, $ride->getId(), $ride->getUuid()]),
-    $kernelSecret);
-
-<span class="c">// on use</span>
-return hash_equals($this->generateToken($ride, $action), $token);</code></pre>
-								<p class="takeaway">{{ 's11.takeaway'|trans }}</p>
-							</div>
-						</div>
-						<template data-notes>{{ 's11.notes'|trans|raw }}</template>
-					</section>
-
-<section class="slide" {{ deck.slide_attrs(15, 'concerns', 's13.title'|trans) }}>
+<section class="slide" {{ deck.slide_attrs(13, 'concerns', 's13.title'|trans) }}>
 						<h2 class="headline">{{ 's13.title'|trans }}</h2>
 						<div class="split">
 							<ul class="plain-list plain-list--spaced">
@@ -536,7 +488,7 @@ turbo_stream_listen(dmTopic, null, {
 						<template data-notes>{{ 's13.notes'|trans|raw }}</template>
 					</section>
 
-<section class="slide" {{ deck.slide_attrs(16, 'concerns', 's14.title'|trans) }}>
+<section class="slide" {{ deck.slide_attrs(14, 'concerns', 's14.title'|trans) }}>
 						<h2 class="headline">{{ 's14.title'|trans }}</h2>
 						<ol class="pipeline pipeline--flow">
 							{% for n in 1..4 %}
@@ -551,7 +503,7 @@ turbo_stream_listen(dmTopic, null, {
 						<template data-notes>{{ 's14.notes'|trans|raw }}</template>
 					</section>
 
-<section class="slide" {{ deck.slide_attrs(17, 'concerns', 's15.title'|trans) }}>
+<section class="slide" {{ deck.slide_attrs(15, 'concerns', 's15.title'|trans) }}>
 						<h2 class="headline">{{ 's15.title'|trans }}</h2>
 						<svg class="states" viewBox="0 0 1376 250" role="img" aria-label="Scheduled, Heading to Pickup, Awaiting Passenger, Overtime Waiting, In Progress, Completed; Passenger No-Show">
 							<defs>
@@ -598,30 +550,7 @@ turbo_stream_listen(dmTopic, null, {
 						<template data-notes>{{ 's15.notes'|trans|raw }}</template>
 					</section>
 
-<section class="slide" {{ deck.slide_attrs(18, 'concerns', 's16.title'|trans) }}>
-						<h2 class="headline">{{ 's16.title'|trans }}</h2>
-						<div class="split">
-							<div>
-								<p class="body-lg">{{ 's16.body'|trans }}</p>
-								<p class="takeaway">{{ 's16.takeaway'|trans }}</p>
-							</div>
-							<figure class="audit">
-								<figcaption>{{ 'meta.sample'|trans }}</figcaption>
-								<dl>
-									<dt>Target</dt><dd>Transportation #1044</dd>
-									<dt>Action</dt><dd>update</dd>
-									<dt>User</dt><dd>driver1@example.ch <span class="role-tag role-tag--driver">{{ 'role.driver'|trans }}</span></dd>
-									<dt>status</dt><dd><del>Awaiting Passenger</del> → In Progress</dd>
-									<dt>status_changed_at</dt><dd><del>10:34:12</del> → 10:41:57</dd>
-								</dl>
-								<pre class="code code--small"><code>preUpdate()  → queue change set
-postFlush()  → persist queued logs, flush once</code></pre>
-							</figure>
-						</div>
-						<template data-notes>{{ 's16.notes'|trans|raw }}</template>
-					</section>
-
-<section class="slide" {{ deck.slide_attrs(19, 'decisions', 's17.title'|trans) }}>
+<section class="slide" {{ deck.slide_attrs(16, 'decisions', 's17.title'|trans) }}>
 						<h2 class="headline">{{ 's17.title'|trans }}</h2>
 						<table class="decisions">
 							<thead>
@@ -644,7 +573,7 @@ postFlush()  → persist queued logs, flush once</code></pre>
 						<template data-notes>{{ 's17.notes'|trans|raw }}</template>
 					</section>
 
-<section class="slide" {{ deck.slide_attrs(20, 'reflection', 'revisit.title'|trans) }}>
+<section class="slide" {{ deck.slide_attrs(17, 'reflection', 'revisit.title'|trans) }}>
     <h2 class="headline">{{ 'revisit.title'|trans }}</h2>
     <div class="values">
         {% for n in 1..4 %}
@@ -658,7 +587,7 @@ postFlush()  → persist queued logs, flush once</code></pre>
     <template data-notes>{{ 'revisit.notes'|trans|raw }}</template>
 </section>
 
-<section class="slide" {{ deck.slide_attrs(21, 'reflection', 's18.title'|trans) }}>
+<section class="slide" {{ deck.slide_attrs(18, 'reflection', 's18.title'|trans) }}>
 						<h2 class="headline">{{ 's18.title'|trans }}</h2>
 						<figure class="commits">
 							<figcaption>{{ 's18.chart'|trans }}</figcaption>
@@ -684,7 +613,7 @@ postFlush()  → persist queued logs, flush once</code></pre>
 						<template data-notes>{{ 's18.notes'|trans|raw }}</template>
 					</section>
 
-<section class="slide slide--close" {{ deck.slide_attrs(22, 'reflection', 'close.title'|trans) }}>
+<section class="slide slide--close" {{ deck.slide_attrs(19, 'reflection', 'close.title'|trans) }}>
 						<div class="close__copy">
 							<h2 class="display display--md">{{ 'close.title'|trans }}</h2><p class="byline">Davis Miljantejs</p>
 						</div>
