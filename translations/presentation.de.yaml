@@ -85,16 +85,6 @@ graph:
     <p>Unten die zwei Echtzeit-Kanäle: Mercure für Updates in eine Richtung, LiveKit für Audio.</p>
 
     '
-flow:
-  title: Eine Fahrt durch das System
-  aria: Sequenz einer Fahrt von der Buchung über Zuteilung, GPS und Status bis zur Nachricht an den Gast
-  notes: '<p>Schritt 6: Der Listener sammelt Änderungen im Flush und publiziert erst bei kernel.terminate. Der Request
-    wartet nie auf den Hub.</p>
-
-    <p>Schritt 10 und 11: GPS umgeht das ORM und löst keine Live-Updates aus. Sonst würde jede Tafel alle 10 Sekunden
-    neu rendern.</p>
-
-    '
 arch:
   title: Im Inneren der Anwendung
   entry: Einstiegspunkte
