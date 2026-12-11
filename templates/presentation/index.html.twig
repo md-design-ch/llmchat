@@ -464,7 +464,32 @@ protected function voteOnAttribute(...): bool {
 						<template data-notes>{{ 's08.notes'|trans|raw }}</template>
 					</section>
 
-<section class="slide" {{ deck.slide_attrs(13, 'concerns', 's13.title'|trans) }}>
+<section class="slide" {{ deck.slide_attrs(13, 'concerns', 's11.title'|trans) }}>
+						<h2 class="headline">{{ 's11.title'|trans }}</h2>
+						<div class="split">
+							<div>
+								<p class="body-lg">{{ 's11.body'|trans }}</p>
+								<ul class="plain-list">
+									<li>{{ 's11.i1'|trans }}</li>
+									<li>{{ 's11.i2'|trans }}</li>
+									<li>{{ 's11.i3'|trans }}</li>
+								</ul>
+							</div>
+							<div>
+								<pre class="code"><code><span class="c">// TransportationClientRequestTokenService</span>
+return hash_hmac('sha256',
+    implode('|', [$action, $ride->getId(), $ride->getUuid()]),
+    $kernelSecret);
+
+<span class="c">// on use</span>
+return hash_equals($this->generateToken($ride, $action), $token);</code></pre>
+								<p class="takeaway">{{ 's11.takeaway'|trans }}</p>
+							</div>
+						</div>
+						<template data-notes>{{ 's11.notes'|trans|raw }}</template>
+					</section>
+
+<section class="slide" {{ deck.slide_attrs(14, 'concerns', 's13.title'|trans) }}>
 						<h2 class="headline">{{ 's13.title'|trans }}</h2>
 						<div class="split">
 							<ul class="plain-list plain-list--spaced">
@@ -488,7 +513,7 @@ turbo_stream_listen(dmTopic, null, {
 						<template data-notes>{{ 's13.notes'|trans|raw }}</template>
 					</section>
 
-<section class="slide" {{ deck.slide_attrs(14, 'concerns', 's14.title'|trans) }}>
+<section class="slide" {{ deck.slide_attrs(15, 'concerns', 's14.title'|trans) }}>
 						<h2 class="headline">{{ 's14.title'|trans }}</h2>
 						<ol class="pipeline pipeline--flow">
 							{% for n in 1..4 %}
@@ -503,7 +528,7 @@ turbo_stream_listen(dmTopic, null, {
 						<template data-notes>{{ 's14.notes'|trans|raw }}</template>
 					</section>
 
-<section class="slide" {{ deck.slide_attrs(15, 'concerns', 's15.title'|trans) }}>
+<section class="slide" {{ deck.slide_attrs(16, 'concerns', 's15.title'|trans) }}>
 						<h2 class="headline">{{ 's15.title'|trans }}</h2>
 						<svg class="states" viewBox="0 0 1376 250" role="img" aria-label="Scheduled, Heading to Pickup, Awaiting Passenger, Overtime Waiting, In Progress, Completed; Passenger No-Show">
 							<defs>
@@ -550,7 +575,7 @@ turbo_stream_listen(dmTopic, null, {
 						<template data-notes>{{ 's15.notes'|trans|raw }}</template>
 					</section>
 
-<section class="slide" {{ deck.slide_attrs(16, 'decisions', 's17.title'|trans) }}>
+<section class="slide" {{ deck.slide_attrs(17, 'decisions', 's17.title'|trans) }}>
 						<h2 class="headline">{{ 's17.title'|trans }}</h2>
 						<table class="decisions">
 							<thead>
@@ -573,7 +598,7 @@ turbo_stream_listen(dmTopic, null, {
 						<template data-notes>{{ 's17.notes'|trans|raw }}</template>
 					</section>
 
-<section class="slide" {{ deck.slide_attrs(17, 'reflection', 'revisit.title'|trans) }}>
+<section class="slide" {{ deck.slide_attrs(18, 'reflection', 'revisit.title'|trans) }}>
     <h2 class="headline">{{ 'revisit.title'|trans }}</h2>
     <div class="values">
         {% for n in 1..4 %}
@@ -587,7 +612,7 @@ turbo_stream_listen(dmTopic, null, {
     <template data-notes>{{ 'revisit.notes'|trans|raw }}</template>
 </section>
 
-<section class="slide" {{ deck.slide_attrs(18, 'reflection', 's18.title'|trans) }}>
+<section class="slide" {{ deck.slide_attrs(19, 'reflection', 's18.title'|trans) }}>
 						<h2 class="headline">{{ 's18.title'|trans }}</h2>
 						<figure class="commits">
 							<figcaption>{{ 's18.chart'|trans }}</figcaption>
@@ -613,7 +638,7 @@ turbo_stream_listen(dmTopic, null, {
 						<template data-notes>{{ 's18.notes'|trans|raw }}</template>
 					</section>
 
-<section class="slide slide--close" {{ deck.slide_attrs(19, 'reflection', 'close.title'|trans) }}>
+<section class="slide slide--close" {{ deck.slide_attrs(20, 'reflection', 'close.title'|trans) }}>
 						<div class="close__copy">
 							<h2 class="display display--md">{{ 'close.title'|trans }}</h2><p class="byline">Davis Miljantejs</p>
 						</div>

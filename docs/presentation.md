@@ -7,7 +7,7 @@ MDSolutions redirects `/presentation` and `/de/praesentation` here.
 The deck retains the original content, order and architecture diagrams. The requested
 changes are limited to removing the preparation-findings slide, replacing the old
 improvement slide with the mobile-planning reflection, and using a simple thank-you
-without suggested interview questions. There are 19 slides in one continuous sequence.
+without suggested interview questions. There are 20 slides in one continuous sequence.
 
 The reflection explains asking about future mobile plans earlier and, if an app is
 foreseeable, starting with React for the web and a common PHP / Symfony API. Web and

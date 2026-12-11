@@ -206,6 +206,16 @@ s08:
     <p>Dann: «Und das ist an beiden falsch.»</p>
 
     '
+s11:
+  title: Zugriff für Menschen ohne Konto
+  body: Fahrgäste melden sich nie an. Trotzdem geben sie über einen Link Feedback zu ihrer Fahrt.
+  i1: 'Signierte Links: ein HMAC über Aktion, Fahrt-ID und Fahrt-UUID. Ein Link kann genau eine Sache an einer Fahrt.'
+  i2: Twilio-Webhooks werden abgelehnt, wenn die Signatur nicht zur öffentlichen URL passt.
+  i3: Tokens werden mit hash_equals verglichen, die Antwortzeit verrät also nichts.
+  takeaway: Ein Link ist eine Berechtigung. Gib ihm den kleinsten Umfang, der funktioniert.
+  notes: '<p>Beispiel: Nach der Fahrt öffnet ein Fahrgast den Feedback-Link aus WhatsApp und gibt Feedback, ohne Konto.</p>
+
+    '
 s13:
   title: Live-Updates, nur für die Richtigen
   i1: Turbo Streams über Mercure aktualisieren Tafeln ohne Neuladen.
