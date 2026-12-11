@@ -18,6 +18,14 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final class PresentationController extends AbstractController
 {
+    /** Commits per month in the WPHH Registration repository, January 2025 to December 2026. */
+    private const COMMITS_PER_MONTH = [
+        '2025-01' => 16, '2025-02' => 119, '2025-03' => 128, '2025-04' => 17, '2025-05' => 1, '2025-06' => 0,
+        '2025-07' => 0, '2025-08' => 0, '2025-09' => 0, '2025-10' => 0, '2025-11' => 0, '2025-12' => 30,
+        '2026-01' => 35, '2026-02' => 60, '2026-03' => 61, '2026-04' => 75, '2026-05' => 6, '2026-06' => 0,
+        '2026-07' => 0, '2026-08' => 0, '2026-09' => 0, '2026-10' => 12, '2026-11' => 10, '2026-12' => 5,
+    ];
+
     private const ASSETS = [
         'app.js' => 'text/javascript',
         'presentation_controller.js' => 'text/javascript',
@@ -44,6 +52,8 @@ final class PresentationController extends AbstractController
     {
         $response = $this->render('presentation/index.html.twig', [
             'presenter' => 'presenter' === $request->query->get('view'),
+            'commits' => self::COMMITS_PER_MONTH,
+            'commits_max' => max(self::COMMITS_PER_MONTH),
         ]);
 
         $response->setPrivate();

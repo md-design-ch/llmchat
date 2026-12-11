@@ -23,13 +23,13 @@
 		<script type="importmap">{"imports": {"@hotwired/stimulus": "{{ path('app_presentation_asset', {file: 'stimulus.js'}) }}"}}</script>
 		<script type="module" src="{{ path('app_presentation_asset', {file: 'app.js'}) }}"></script>
 	</head>
-	<body class="deck{{ presenter ? ' deck--presenter' : '' }}" data-controller="presentation" data-presentation-appendix-label-value="{{ 'chapter.appendix'|trans }}" data-presentation-presenter-value="{{ presenter ? 'true' : 'false' }}" data-action="keydown@window->presentation#key">
+	<body class="deck{{ presenter ? ' deck--presenter' : '' }}" data-controller="presentation" data-presentation-presenter-value="{{ presenter ? 'true' : 'false' }}" data-action="keydown@window->presentation#key">
 
 		<div class="deck__layout">
 			<main class="deck__viewport" data-presentation-target="viewport">
 				<div class="stage" data-presentation-target="stage">
 
-<section class="slide slide--photo" {{ deck.slide_attrs(1, 'intro', 'title.title'|trans) }}>
+					<section class="slide slide--photo" {{ deck.slide_attrs(1, 'intro', 'title.title'|trans) }}>
 						<img class="photo__img" src="{{ path('app_presentation_asset', {file: 'wphh_event.jpg'}) }}" alt="{{ 'title.alt'|trans }}">
 						<div class="photo__copy">
 							<p class="photo__kicker">{{ 'title.kicker'|trans }}</p>
@@ -41,26 +41,7 @@
 						<template data-notes>{{ 'title.notes'|trans|raw }}</template>
 					</section>
 
-<section class="slide" {{ deck.slide_attrs(2, 'intro', 'constraints.title'|trans) }}>
-<h2 class="headline">{{ 'constraints.title'|trans }}</h2>
-<div class="values">
-<article class="value"><h3>{{ 'constraints.h1'|trans }}</h3>
-<p>{{ 'constraints.b1'|trans }}</p>
-</article>
-<article class="value"><h3>{{ 'constraints.h2'|trans }}</h3>
-<p>{{ 'constraints.b2'|trans }}</p>
-</article>
-<article class="value"><h3>{{ 'constraints.h3'|trans }}</h3>
-<p>{{ 'constraints.b3'|trans }}</p>
-</article>
-<article class="value"><h3>{{ 'constraints.h4'|trans }}</h3>
-<p>{{ 'constraints.b4'|trans }}</p>
-</article>
-</div><p class="footnote footnote--rule">{{ 'constraints.foot'|trans }}</p>
-<template data-notes>{{ 'constraints.notes'|trans|raw }}</template>
-</section>
-
-<section class="slide slide--shot" {{ deck.slide_attrs(3, 'intro', 'board.title'|trans) }}>
+<section class="slide slide--shot" {{ deck.slide_attrs(2, 'intro', 'board.title'|trans) }}>
 						<h2 class="headline">{{ 'board.title'|trans }}</h2>
 						<div class="shot-layout">
 							<figure class="browser">
@@ -76,269 +57,7 @@
 						<template data-notes>{{ 'board.notes'|trans|raw }}</template>
 					</section>
 
-<section class="slide" {{ deck.slide_attrs(4, 'architecture', 'monolith.title'|trans) }}>
-<h2 class="headline">{{ 'monolith.title'|trans }}</h2>
-<div class="values">
-<article class="value"><h3>{{ 'monolith.h1'|trans }}</h3>
-<p>{{ 'monolith.b1'|trans }}</p>
-</article>
-<article class="value"><h3>{{ 'monolith.h2'|trans }}</h3>
-<p>{{ 'monolith.b2'|trans }}</p>
-</article>
-<article class="value"><h3>{{ 'monolith.h3'|trans }}</h3>
-<p>{{ 'monolith.b3'|trans }}</p>
-</article>
-<article class="value"><h3>{{ 'monolith.h4'|trans }}</h3>
-<p>{{ 'monolith.b4'|trans }}</p>
-</article>
-</div><p class="takeaway">{{ 'monolith.takeaway'|trans }}</p>
-<template data-notes>{{ 'monolith.notes'|trans|raw }}</template>
-</section>
-
-<section class="slide" {{ deck.slide_attrs(5, 'architecture', 'runtime.title'|trans) }}>
-<h2 class="headline">{{ 'runtime.title'|trans }}</h2>
-<div class="runtime">
-<div class="runtime__clients"><h3>{{ 'runtime.clients'|trans }}</h3>
-<p>Backoffice · Android · Gast-Link</p></div>
-<div class="runtime__core"><h3>Symfony</h3>
-<p>{{ 'runtime.core'|trans }}</p><strong>{{ 'runtime.sync'|trans }}</strong></div>
-<div class="runtime__db"><h3>PostgreSQL + PostGIS</h3>
-<p>{{ 'runtime.db'|trans }}</p></div>
-<div class="runtime__queue"><h3>Redis → Messenger-Worker</h3>
-<p>{{ 'runtime.queue'|trans }}</p></div>
-<div class="runtime__external"><h3>{{ 'runtime.external'|trans }}</h3>
-<p>Twilio · FCM · Graph · Torsystem</p></div>
-<div class="runtime__live"><h3>Mercure → Browser</h3>
-<p>{{ 'runtime.live'|trans }}</p></div>
-</div><p class="footnote footnote--rule">{{ 'runtime.foot'|trans }}</p>
-<template data-notes>{{ 'runtime.notes'|trans|raw }}</template>
-</section>
-
-{% set lanes = ['Browser / App', 'Symfony', 'PostgreSQL', 'Redis / Worker', 'Twilio', 'Mercure'] %}
-{% set steps = [
-[0, 1, 'Status ändern'],
-[1, 2, 'Berechtigung + Policy prüfen, Fahrt speichern'],
-[1, 3, 'Benachrichtigung einreihen'],
-[1, 5, 'Tafel nach erfolgreichem Flush aktualisieren'],
-[5, 0, 'Turbo Stream (SSE)'],
-[3, 4, 'Versand mit stabiler Delivery-ID'],
-[4, 1, 'signierter Status-Callback'],
-[1, 2, 'Zustellstatus fortschreiben'],
-] %}
-<section class="slide slide--diagram" {{ deck.slide_attrs(6, 'architecture', 'flow.title'|trans) }}>
-						<h2 class="headline">{{ 'flow.title'|trans }}</h2>
-						<svg class="seq" viewBox="0 0 1376 590" role="img" aria-label="{{ 'flow.aria'|trans }}">
-							<defs>
-								<marker id="s-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker>
-							</defs>
-							{% for lane in lanes %}
-								{% set cx = 100 + loop.index0 * 232 %}
-								<line class="seq__life" x1="{{ cx }}" y1="48" x2="{{ cx }}" y2="588"/>
-								<rect class="seq__head{{ lane == 'Symfony' ? ' seq__head--core' : '' }}" x="{{ cx - 80 }}" y="0" width="160" height="48" rx="10"/>
-								<text class="seq__lane" x="{{ cx }}" y="30" text-anchor="middle">{{ lane }}</text>
-							{% endfor %}
-							{% for s in steps %}
-								{% set y = 100 + loop.index0 * 62 %}
-								{% set x1 = 100 + s[0] * 232 %}
-								{% set x2 = 100 + s[1] * 232 %}
-								{% set dir = x2 > x1 ? 1 : -1 %}
-								<line class="seq__msg" x1="{{ x1 }}" y1="{{ y }}" x2="{{ x2 - dir * 4 }}" y2="{{ y }}" marker-end="url(#s-arrow)"/>
-								{% set beside = false %}
-								<text class="seq__label" x="{{ beside ? x2 + 14 : min(x1, x2) + 12 }}" y="{{ beside ? y + 5 : y - 9 }}"><tspan class="seq__num">{{ loop.index }}</tspan>  {{ s[2] }}</text>
-							{% endfor %}
-						</svg>
-						<p class="footnote">{{ 'flow.foot'|trans }}</p>
-<template data-notes>{{ 'flow.notes'|trans|raw }}</template>
-					</section>
-
-<section class="slide" {{ deck.slide_attrs(7, 'decisions', 's15.title'|trans) }}>
-						<h2 class="headline">{{ 's15.title'|trans }}</h2>
-						<svg class="states" viewBox="0 0 1376 250" role="img" aria-label="Scheduled, Heading to Pickup, Awaiting Passenger, Overtime Waiting, In Progress, Completed; Passenger No-Show">
-							<defs>
-								<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-									<path d="M0 0 10 5 0 10z" fill="currentColor"/>
-								</marker>
-							</defs>
-							{% set states = [
-								{x: 0, y: 20, w: 200, label: 'Scheduled'},
-								{x: 252, y: 20, w: 250, label: 'Heading to Pickup'},
-								{x: 554, y: 20, w: 270, label: 'Awaiting Passenger'},
-								{x: 876, y: 20, w: 210, label: 'In Progress'},
-								{x: 1138, y: 20, w: 238, label: 'Completed'},
-								{x: 554, y: 170, w: 270, label: 'Overtime Waiting'},
-								{x: 1138, y: 170, w: 238, label: 'Passenger No-Show', muted: true},
-							] %}
-							<g class="states__edges">
-								<line x1="200" y1="52" x2="250" y2="52" marker-end="url(#arrow)"/>
-								<line x1="502" y1="52" x2="552" y2="52" marker-end="url(#arrow)"/>
-								<line x1="824" y1="52" x2="874" y2="52" marker-end="url(#arrow)"/>
-								<line x1="1086" y1="52" x2="1136" y2="52" marker-end="url(#arrow)"/>
-								<line x1="689" y1="84" x2="689" y2="168" marker-end="url(#arrow)"/>
-								<path d="M824 186 H 960 V 86" marker-end="url(#arrow)"/>
-								<path d="M824 218 H 1136" class="states__dashed" marker-end="url(#arrow)"/>
-							</g>
-							{% for s in states %}
-								<g class="states__node{{ s.muted is defined ? ' states__node--muted' : '' }}">
-									<rect x="{{ s.x }}" y="{{ s.y }}" width="{{ s.w }}" height="64" rx="32"/>
-									<text x="{{ s.x + s.w / 2 }}" y="{{ s.y + 40 }}" text-anchor="middle">{{ s.label }}</text>
-								</g>
-							{% endfor %}
-						</svg>
-						<div class="split split--even">
-							<ul class="plain-list">
-								<li>{{ 's15.r1'|trans }}</li>
-								<li>{{ 's15.r2'|trans }}</li>
-							</ul>
-							<ul class="plain-list">
-								<li>{{ 's15.r3'|trans }}</li>
-								<li>{{ 's15.r4'|trans }}</li>
-							</ul>
-						</div>
-						<p class="footnote footnote--rule">{{ 's15.scheduler'|trans }}</p>
-						<template data-notes>{{ 's15.notes'|trans|raw }}</template>
-					</section>
-
-<section class="slide" {{ deck.slide_attrs(8, 'decisions', 's10.title'|trans) }}>
-						<h2 class="headline">{{ 's10.title'|trans }}</h2>
-						<div class="doors">
-							<article class="door">
-								<h3>{{ 's10.web'|trans }}</h3>
-								<ul class="plain-list">
-									<li>{{ 's10.web_1'|trans }}</li>
-									<li>{{ 's10.web_2'|trans }}</li>
-									<li>{{ 's10.web_3'|trans }}</li>
-								</ul>
-							</article>
-							<article class="door">
-								<h3>{{ 's10.app'|trans }}</h3>
-								<ul class="plain-list">
-									<li>{{ 's10.app_1'|trans }}</li>
-									<li>{{ 's10.app_2'|trans }}</li>
-									<li>{{ 's10.app_3'|trans }}</li>
-								</ul>
-								<pre class="code code--small"><code><span class="c">// MobileTokenStore</span>
-$key = 'wphh:mobile:token:'.hash('sha256', $token);
-hash_equals($stored['password'], hash('sha256', $user->getPassword()));</code></pre>
-							</article>
-							<p class="doors__shared">{{ 's10.shared'|trans }}</p>
-						</div>
-						<template data-notes>{{ 's10.notes'|trans|raw }}</template>
-					</section>
-
-<section class="slide" {{ deck.slide_attrs(9, 'decisions', 's07.title'|trans) }}>
-						<h2 class="headline">{{ 's07.title'|trans }}</h2>
-						{% set checks = [
-							{key: 'url', stops: ['agent']},
-							{key: 'rows', stops: ['driver', 'partner']},
-							{key: 'record', stops: ['driver', 'partner']},
-							{key: 'fields', stops: ['dispatcher', 'driver', 'partner']},
-						] %}
-						<ol class="pipeline">
-							{% for check in checks %}
-								<li class="pipeline__step">
-									<span class="pipeline__num">{{ loop.index }}</span>
-									<h3>{{ ('layer.' ~ check.key)|trans }}</h3>
-									<p>{{ ('s07.' ~ check.key)|trans }}</p>
-									<p class="pipeline__roles">
-										{% for role in check.stops %}<span class="role-tag role-tag--{{ role }}">{{ ('role.' ~ role)|trans }}</span>{% endfor %}
-									</p>
-								</li>
-							{% endfor %}
-						</ol>
-						<p class="footnote footnote--rule">{{ 's07.menu'|trans }}</p>
-						<template data-notes>{{ 's07.notes'|trans|raw }}</template>
-					</section>
-
-<section class="slide" {{ deck.slide_attrs(10, 'decisions', 's14.title'|trans) }}>
-						<h2 class="headline">{{ 's14.title'|trans }}</h2>
-						<ol class="pipeline pipeline--flow">
-							{% for n in 1..4 %}
-								<li class="pipeline__step">
-									<span class="pipeline__num">{{ n }}</span>
-									<h3>{{ ('s14.s' ~ n ~ '_title')|trans }}</h3>
-									<p>{{ ('s14.s' ~ n)|trans }}</p>
-								</li>
-							{% endfor %}
-						</ol>
-						<p class="footnote footnote--rule">{{ 's14.foot'|trans }}</p>
-						<template data-notes>{{ 's14.notes'|trans|raw }}</template>
-					</section>
-
-<section class="slide" {{ deck.slide_attrs(11, 'decisions', 'realtime.title'|trans) }}>
-<h2 class="headline">{{ 'realtime.title'|trans }}</h2>
-<div class="values">
-<article class="value"><h3>{{ 'realtime.h1'|trans }}</h3>
-<p>{{ 'realtime.b1'|trans }}</p>
-</article>
-<article class="value"><h3>{{ 'realtime.h2'|trans }}</h3>
-<p>{{ 'realtime.b2'|trans }}</p>
-</article>
-<article class="value"><h3>{{ 'realtime.h3'|trans }}</h3>
-<p>{{ 'realtime.b3'|trans }}</p>
-</article>
-<article class="value"><h3>{{ 'realtime.h4'|trans }}</h3>
-<p>{{ 'realtime.b4'|trans }}</p>
-</article>
-</div><p class="takeaway">{{ 'realtime.takeaway'|trans }}</p>
-<template data-notes>{{ 'realtime.notes'|trans|raw }}</template>
-</section>
-
-<section class="slide" {{ deck.slide_attrs(12, 'decisions', 'gps.title'|trans) }}>
-<h2 class="headline">{{ 'gps.title'|trans }}</h2>
-<div class="split"><div><p class="body-lg">{{ 'gps.body'|trans }}</p><ul class="plain-list"><li>{{ 'gps.why'|trans }}</li><li>{{ 'gps.cost'|trans }}</li></ul></div><div><pre class="code"><code><span class="c">// DriverLocationService · gekürzt</span>
-UPDATE user_driver
-   SET location = ST_SetSRID(
-       ST_MakePoint(:lng, :lat), 4326),
-       last_online = :now
- WHERE id = :driverId</code></pre><p class="takeaway">{{ 'gps.takeaway'|trans }}</p></div></div><p class="footnote footnote--rule">{{ 'gps.revisit'|trans }}</p>
-<template data-notes>{{ 'gps.notes'|trans|raw }}</template>
-</section>
-
-<section class="slide" {{ deck.slide_attrs(13, 'reflection', 'operations.title'|trans) }}>
-<h2 class="headline">{{ 'operations.title'|trans }}</h2>
-<div class="values">
-<article class="value"><h3>{{ 'operations.h1'|trans }}</h3>
-<p>{{ 'operations.b1'|trans }}</p>
-</article>
-<article class="value"><h3>{{ 'operations.h2'|trans }}</h3>
-<p>{{ 'operations.b2'|trans }}</p>
-</article>
-<article class="value"><h3>{{ 'operations.h3'|trans }}</h3>
-<p>{{ 'operations.b3'|trans }}</p>
-</article>
-<article class="value"><h3>{{ 'operations.h4'|trans }}</h3>
-<p>{{ 'operations.b4'|trans }}</p>
-</article>
-</div><p class="footnote footnote--rule">{{ 'operations.foot'|trans }}</p>
-<template data-notes>{{ 'operations.notes'|trans|raw }}</template>
-</section>
-
-<section class="slide" {{ deck.slide_attrs(14, 'reflection', 'revisit.title'|trans) }}>
-    <h2 class="headline">{{ 'revisit.title'|trans }}</h2>
-    <div class="values">
-        {% for n in 1..4 %}
-            <article class="value">
-                <h3>{{ ('revisit.h' ~ n)|trans }}</h3>
-                <p>{{ ('revisit.b' ~ n)|trans }}</p>
-            </article>
-        {% endfor %}
-    </div>
-    <p class="takeaway">{{ 'revisit.takeaway'|trans }}</p>
-    <template data-notes>{{ 'revisit.notes'|trans|raw }}</template>
-</section>
-
-<section class="slide slide--close" {{ deck.slide_attrs(15, 'reflection', 'close.title'|trans) }}>
-						<div class="close__copy">
-							<h2 class="display display--md">{{ 'close.title'|trans }}</h2>
-							<p><button type="button" class="appendix-link" data-action="presentation#toggleAppendix">{{ 'meta.appendix'|trans }}</button></p><p class="byline">Davis Miljantejs</p>
-						</div>
-						<div class="close__straps" aria-hidden="true">
-							{% for role in roles %}<span class="close__strap close__strap--{{ role }}"></span>{% endfor %}
-						</div>
-						<template data-notes>{{ 'close.notes'|trans|raw }}</template>
-					</section>
-
-<section data-appendix class="slide slide--shot" {{ deck.slide_attrs(16, 'appendix', 'edit.title'|trans) }}>
+<section class="slide slide--shot" {{ deck.slide_attrs(3, 'intro', 'edit.title'|trans) }}>
 						<h2 class="headline">{{ 'edit.title'|trans }}</h2>
 						<div class="shot-layout">
 							<figure class="browser">
@@ -354,7 +73,7 @@ UPDATE user_driver
 						<template data-notes>{{ 'edit.notes'|trans|raw }}</template>
 					</section>
 
-<section data-appendix class="slide" {{ deck.slide_attrs(17, 'appendix', 'mobile.title'|trans) }}>
+<section class="slide" {{ deck.slide_attrs(4, 'intro', 'mobile.title'|trans) }}>
 						<h2 class="headline">{{ 'mobile.title'|trans }}</h2>
 						<div class="phones">
 							{% for shot in ['board', 'ride', 'guest', 'walkie'] %}
@@ -368,7 +87,7 @@ UPDATE user_driver
 						<template data-notes>{{ 'mobile.notes'|trans|raw }}</template>
 					</section>
 
-<section data-appendix class="slide slide--diagram" {{ deck.slide_attrs(18, 'appendix', 'graph.title'|trans) }}>
+<section class="slide slide--diagram" {{ deck.slide_attrs(5, 'architecture', 'graph.title'|trans) }}>
 						<h2 class="headline">{{ 'graph.title'|trans }}</h2>
 						<svg class="graph" viewBox="0 0 1376 610" role="img" aria-label="{{ 'graph.aria'|trans }}">
 							<defs>
@@ -427,8 +146,8 @@ UPDATE user_driver
 
 								<g class="g-box g-box--core">
 									<rect x="510" y="20" width="330" height="230" rx="12"/>
-									<text class="g-title" x="528" y="52">Apache → PHP-FPM</text>
-									<text class="g-sub" x="528" y="78">Symfony, ein Monolith</text>
+									<text class="g-title" x="528" y="52">Apache → PHP-FPM 8.5</text>
+									<text class="g-sub" x="528" y="78">Symfony 7.4, ein Monolith</text>
 									{% for chip in ['Backoffice: EasyAdmin, Turbo', '/api/mobile: Bearer-Token', 'Webhooks: Twilio-Signatur'] %}
 										<rect class="g-chip" x="528" y="{{ 98 + loop.index0 * 46 }}" width="294" height="36" rx="8"/>
 										<text class="g-chip-text" x="544" y="{{ 122 + loop.index0 * 46 }}">{{ chip }}</text>
@@ -444,15 +163,71 @@ UPDATE user_driver
 									</g>
 								{% endfor %}
 
-								<text class="g-note" x="910" y="470">Docker Compose je Umgebung</text>
-								<text class="g-note" x="910" y="496">Web und Worker getrennt betrieben</text>
+								<text class="g-note" x="910" y="470">Docker Compose: 9 Container</text>
+								<text class="g-note" x="910" y="496">je Umgebung (Produktion, Dev, lokal)</text>
 								<text class="g-note" x="910" y="522">Karten und Flugdaten auch direkt im Request</text>
 							</g>
 						</svg>
 						<template data-notes>{{ 'graph.notes'|trans|raw }}</template>
 					</section>
 
-<section data-appendix class="slide" {{ deck.slide_attrs(19, 'appendix', 'data.title'|trans) }}>
+{% set lanes = ['Partner', 'Disponent', 'Symfony-App', 'PostgreSQL', 'Redis + Worker', 'Mercure', 'Twilio · FCM', 'Fahrer-App'] %}
+					{% set steps = [
+						[0, 2, 'Fahrt buchen'],
+						[2, 3, 'validieren, speichern, Besitz und Audit'],
+						[2, 4, 'Nachricht einreihen'],
+						[4, 6, 'WhatsApp-Bestätigung an den Gast'],
+						[1, 2, 'Fahrer zuteilen'],
+						[2, 5, 'Turbo Stream, nach der Antwort'],
+						[5, 1, 'alle Tafeln live (SSE)'],
+						[4, 6, 'Fahrer benachrichtigen'],
+						[6, 7, 'WhatsApp, Push'],
+						[7, 2, 'GPS alle 10 s'],
+						[2, 3, 'reines SQL → PostGIS'],
+						[7, 2, 'Status: Awaiting Passenger'],
+						[2, 4, 'Gast informieren, Kontrolle nach 3 min'],
+					] %}
+					<section class="slide slide--diagram" {{ deck.slide_attrs(6, 'architecture', 'flow.title'|trans) }}>
+						<h2 class="headline">{{ 'flow.title'|trans }}</h2>
+						<svg class="seq" viewBox="0 0 1376 590" role="img" aria-label="{{ 'flow.aria'|trans }}">
+							<defs>
+								<marker id="s-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker>
+							</defs>
+							{% for lane in lanes %}
+								{% set cx = 86 + loop.index0 * 172 %}
+								<line class="seq__life" x1="{{ cx }}" y1="48" x2="{{ cx }}" y2="588"/>
+								<rect class="seq__head{{ lane == 'Symfony-App' ? ' seq__head--core' : '' }}" x="{{ cx - 80 }}" y="0" width="160" height="48" rx="10"/>
+								<text class="seq__lane" x="{{ cx }}" y="30" text-anchor="middle">{{ lane }}</text>
+							{% endfor %}
+							{% for s in steps %}
+								{% set y = 92 + loop.index0 * 38 %}
+								{% set x1 = 86 + s[0] * 172 %}
+								{% set x2 = 86 + s[1] * 172 %}
+								{% set dir = x2 > x1 ? 1 : -1 %}
+								<line class="seq__msg" x1="{{ x1 }}" y1="{{ y }}" x2="{{ x2 - dir * 4 }}" y2="{{ y }}" marker-end="url(#s-arrow)"/>
+								{% set beside = (s[1] - s[0]) == 1 and s[1] < 7 %}
+								<text class="seq__label" x="{{ beside ? x2 + 14 : min(x1, x2) + 12 }}" y="{{ beside ? y + 5 : y - 9 }}"><tspan class="seq__num">{{ loop.index }}</tspan>  {{ s[2] }}</text>
+							{% endfor %}
+						</svg>
+<template data-notes>{{ 'flow.notes'|trans|raw }}</template>
+</section>
+
+<section class="slide" {{ deck.slide_attrs(7, 'architecture', 'arch.title'|trans) }}>
+    <h2 class="headline">{{ 'arch.title'|trans }}</h2>
+    <ol class="pipeline">
+        {% for layer in ['entry', 'security', 'domain', 'persistence'] %}
+            <li class="pipeline__step">
+                <span class="pipeline__num">{{ loop.index }}</span>
+                <h3>{{ ('arch.' ~ layer)|trans }}</h3>
+                <p>{{ ('arch.' ~ layer ~ '_body')|trans }}</p>
+            </li>
+        {% endfor %}
+    </ol>
+    <p class="footnote footnote--rule">{{ 'arch.around'|trans }}</p>
+    <template data-notes>{{ 'arch.notes'|trans|raw }}</template>
+</section>
+
+<section class="slide" {{ deck.slide_attrs(8, 'architecture', 'data.title'|trans) }}>
 						<h2 class="headline">{{ 'data.title'|trans }}</h2>
 						<div class="er-layout">
 							<svg class="er" viewBox="0 0 820 540" role="img" aria-label="{{ 'data.aria'|trans }}">
@@ -526,7 +301,57 @@ UPDATE user_driver
 						<template data-notes>{{ 'data.notes'|trans|raw }}</template>
 					</section>
 
-<section data-appendix class="slide" {{ deck.slide_attrs(20, 'appendix', 's04.title'|trans) }}>
+<section class="slide" {{ deck.slide_attrs(9, 'architecture', 's10.title'|trans) }}>
+						<h2 class="headline">{{ 's10.title'|trans }}</h2>
+						<div class="doors">
+							<article class="door">
+								<h3>{{ 's10.web'|trans }}</h3>
+								<ul class="plain-list">
+									<li>{{ 's10.web_1'|trans }}</li>
+									<li>{{ 's10.web_2'|trans }}</li>
+									<li>{{ 's10.web_3'|trans }}</li>
+								</ul>
+							</article>
+							<article class="door">
+								<h3>{{ 's10.app'|trans }}</h3>
+								<ul class="plain-list">
+									<li>{{ 's10.app_1'|trans }}</li>
+									<li>{{ 's10.app_2'|trans }}</li>
+									<li>{{ 's10.app_3'|trans }}</li>
+								</ul>
+								<pre class="code code--small"><code><span class="c">// MobileTokenStore</span>
+$key = 'wphh:mobile:token:'.hash('sha256', $token);
+hash_equals($stored['password'], hash('sha256', $user->getPassword()));</code></pre>
+							</article>
+							<p class="doors__shared">{{ 's10.shared'|trans }}</p>
+						</div>
+						<template data-notes>{{ 's10.notes'|trans|raw }}</template>
+					</section>
+
+<section class="slide" {{ deck.slide_attrs(10, 'concerns', 'concerns.title'|trans) }}>
+						<h2 class="headline">{{ 'concerns.title'|trans }}</h2>
+						<table class="decisions decisions--compact">
+							<thead>
+								<tr>
+									<th scope="col">{{ 'concerns.concern'|trans }}</th>
+									<th scope="col">{{ 'concerns.how'|trans }}</th>
+									<th scope="col">{{ 'concerns.where'|trans }}</th>
+								</tr>
+							</thead>
+							<tbody>
+								{% for n in 1..8 %}
+									<tr>
+										<th scope="row">{{ ('concerns.c' ~ n)|trans }}</th>
+										<td>{{ ('concerns.h' ~ n)|trans }}</td>
+										<td class="where">{{ ('concerns.p' ~ n)|trans }}</td>
+									</tr>
+								{% endfor %}
+							</tbody>
+						</table>
+						<template data-notes>{{ 'concerns.notes'|trans|raw }}</template>
+					</section>
+
+<section class="slide" {{ deck.slide_attrs(11, 'concerns', 's04.title'|trans) }}>
 						<h2 class="headline">{{ 's04.title'|trans }}</h2>
 						<div class="roles">
 							<div class="roles__chain">
@@ -563,7 +388,7 @@ role_hierarchy:
 						{id: 1046, time: '19:00', route: 'Hôtel des Bergues → Gala venue', pax: 'M. Keller', by: 'Atelier Nord', driver: 'Driver 2', status: 'Scheduled', roles: 'admin dispatcher partner'},
 						{id: 1047, time: '23:30', route: 'Gala venue → Hôtel Président', pax: 'N. Favre', by: 'Maison Sud', driver: 'Driver 1', status: 'Scheduled', roles: 'admin dispatcher driver'},
 					] %}
-					<section data-appendix class="slide" {{ deck.slide_attrs(21, 'appendix', 's06.title'|trans) }}>
+<section class="slide" {{ deck.slide_attrs(12, 'concerns', 's06.title'|trans) }}>
 						<div class="lens" data-presentation-target="lens" data-lens="admin">
 							<div class="lens__top">
 								<h2 class="headline">{{ 's06.title'|trans }}</h2>
@@ -638,7 +463,183 @@ role_hierarchy:
 						<template data-notes>{{ 's06.notes'|trans|raw }}</template>
 					</section>
 
-<section data-appendix class="slide" {{ deck.slide_attrs(22, 'appendix', 's16.title'|trans) }}>
+<section class="slide" {{ deck.slide_attrs(13, 'concerns', 's07.title'|trans) }}>
+						<h2 class="headline">{{ 's07.title'|trans }}</h2>
+						{% set checks = [
+							{key: 'url', stops: ['agent']},
+							{key: 'rows', stops: ['driver', 'partner']},
+							{key: 'record', stops: ['driver', 'partner']},
+							{key: 'fields', stops: ['dispatcher', 'driver', 'partner']},
+						] %}
+						<ol class="pipeline">
+							{% for check in checks %}
+								<li class="pipeline__step">
+									<span class="pipeline__num">{{ loop.index }}</span>
+									<h3>{{ ('layer.' ~ check.key)|trans }}</h3>
+									<p>{{ ('s07.' ~ check.key)|trans }}</p>
+									<p class="pipeline__roles">
+										{% for role in check.stops %}<span class="role-tag role-tag--{{ role }}">{{ ('role.' ~ role)|trans }}</span>{% endfor %}
+									</p>
+								</li>
+							{% endfor %}
+						</ol>
+						<p class="footnote footnote--rule">{{ 's07.menu'|trans }}</p>
+						<template data-notes>{{ 's07.notes'|trans|raw }}</template>
+					</section>
+
+<section class="slide" {{ deck.slide_attrs(14, 'concerns', 's08.title'|trans) }}>
+						<h2 class="headline">{{ 's08.title'|trans }}</h2>
+						<div class="split split--even">
+							<figure class="code-figure">
+								<figcaption>{{ 's08.rows'|trans }}</figcaption>
+								<pre class="code"><code><span class="c">// createIndexQueryBuilder(), condensed</span>
+$roles = $user->getRoles();
+
+if (!in_array('ROLE_ADMIN', $roles)
+    &amp;&amp; !in_array('ROLE_DISPATCHER', $roles)
+    &amp;&amp; !in_array('ROLE_DRIVER', $roles)) {
+    $qb->andWhere('entity.created_by_user = :me')
+       ->setParameter('me', $user);
+} elseif (in_array('ROLE_DRIVER', $roles) &amp;&amp; $driverId) {
+    $qb->andWhere('entity.userDriver = :driver')
+       ->setParameter('driver', $driverId);
+}
+<mark><span class="c">// every other case: no condition at all</span></mark></code></pre>
+							</figure>
+							<figure class="code-figure">
+								<figcaption>{{ 's08.record'|trans }}</figcaption>
+								<pre class="code"><code><span class="c">// condensed</span>
+protected function supports(
+    string $attribute, mixed $subject,
+): bool {
+    return in_array($attribute, <mark>[self::EDIT, self::VIEW]</mark>)
+        &amp;&amp; $subject instanceof OwnerInterface;
+}
+
+protected function voteOnAttribute(...): bool {
+    <span class="c">// driver branch: EDIT, VIEW, <mark>DELETE</mark> on own rides</span>
+    return $user->getUserIdentifier()
+            == $subject->getCreatedByUser()
+        || <mark>in_array('ROLE_ADMIN', $user->getRoles())</mark>
+        || in_array('ROLE_DISPATCHER', $user->getRoles());
+}</code></pre>
+							</figure>
+						</div>
+						<template data-notes>{{ 's08.notes'|trans|raw }}</template>
+					</section>
+
+<section class="slide" {{ deck.slide_attrs(15, 'concerns', 's11.title'|trans) }}>
+						<h2 class="headline">{{ 's11.title'|trans }}</h2>
+						<div class="split">
+							<div>
+								<p class="body-lg">{{ 's11.body'|trans }}</p>
+								<ul class="plain-list">
+									<li>{{ 's11.i1'|trans }}</li>
+									<li>{{ 's11.i2'|trans }}</li>
+									<li>{{ 's11.i3'|trans }}</li>
+								</ul>
+							</div>
+							<div>
+								<pre class="code"><code><span class="c">// TransportationClientRequestTokenService</span>
+return hash_hmac('sha256',
+    implode('|', [$action, $ride->getId(), $ride->getUuid()]),
+    $kernelSecret);
+
+<span class="c">// on use</span>
+return hash_equals($this->generateToken($ride, $action), $token);</code></pre>
+								<p class="takeaway">{{ 's11.takeaway'|trans }}</p>
+							</div>
+						</div>
+						<template data-notes>{{ 's11.notes'|trans|raw }}</template>
+					</section>
+
+<section class="slide" {{ deck.slide_attrs(16, 'concerns', 's13.title'|trans) }}>
+						<h2 class="headline">{{ 's13.title'|trans }}</h2>
+						<div class="split">
+							<ul class="plain-list plain-list--spaced">
+								<li>{{ 's13.i1'|trans }}</li>
+								<li>{{ 's13.i2'|trans }}</li>
+								<li>{{ 's13.i3'|trans }}</li>
+								<li>{{ 's13.i4'|trans }}</li>
+							</ul>
+							<div>
+								<pre class="code"><code><span class="c">// EasyAdmin layout.html.twig</span>
+turbo_stream_listen(dmTopic, null, {
+    withCredentials: true,
+    subscribe: [
+        <mark>'direct-messaging/user/' ~ app.user.id</mark>,
+        <mark>'transportation-driver-requests/user/' ~ app.user.id</mark>,
+    ],
+})</code></pre>
+								<p class="takeaway">{{ 's13.takeaway'|trans }}</p>
+							</div>
+						</div>
+						<template data-notes>{{ 's13.notes'|trans|raw }}</template>
+					</section>
+
+<section class="slide" {{ deck.slide_attrs(17, 'concerns', 's14.title'|trans) }}>
+						<h2 class="headline">{{ 's14.title'|trans }}</h2>
+						<ol class="pipeline pipeline--flow">
+							{% for n in 1..4 %}
+								<li class="pipeline__step">
+									<span class="pipeline__num">{{ n }}</span>
+									<h3>{{ ('s14.s' ~ n ~ '_title')|trans }}</h3>
+									<p>{{ ('s14.s' ~ n)|trans }}</p>
+								</li>
+							{% endfor %}
+						</ol>
+						<p class="footnote footnote--rule">{{ 's14.foot'|trans }}</p>
+						<template data-notes>{{ 's14.notes'|trans|raw }}</template>
+					</section>
+
+<section class="slide" {{ deck.slide_attrs(18, 'concerns', 's15.title'|trans) }}>
+						<h2 class="headline">{{ 's15.title'|trans }}</h2>
+						<svg class="states" viewBox="0 0 1376 250" role="img" aria-label="Scheduled, Heading to Pickup, Awaiting Passenger, Overtime Waiting, In Progress, Completed; Passenger No-Show">
+							<defs>
+								<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+									<path d="M0 0 10 5 0 10z" fill="currentColor"/>
+								</marker>
+							</defs>
+							{% set states = [
+								{x: 0, y: 20, w: 200, label: 'Scheduled'},
+								{x: 252, y: 20, w: 250, label: 'Heading to Pickup'},
+								{x: 554, y: 20, w: 270, label: 'Awaiting Passenger'},
+								{x: 876, y: 20, w: 210, label: 'In Progress'},
+								{x: 1138, y: 20, w: 238, label: 'Completed'},
+								{x: 554, y: 170, w: 270, label: 'Overtime Waiting'},
+								{x: 1138, y: 170, w: 238, label: 'Passenger No-Show', muted: true},
+							] %}
+							<g class="states__edges">
+								<line x1="200" y1="52" x2="250" y2="52" marker-end="url(#arrow)"/>
+								<line x1="502" y1="52" x2="552" y2="52" marker-end="url(#arrow)"/>
+								<line x1="824" y1="52" x2="874" y2="52" marker-end="url(#arrow)"/>
+								<line x1="1086" y1="52" x2="1136" y2="52" marker-end="url(#arrow)"/>
+								<line x1="689" y1="84" x2="689" y2="168" marker-end="url(#arrow)"/>
+								<path d="M824 186 H 960 V 86" marker-end="url(#arrow)"/>
+								<path d="M824 218 H 1136" class="states__dashed" marker-end="url(#arrow)"/>
+							</g>
+							{% for s in states %}
+								<g class="states__node{{ s.muted is defined ? ' states__node--muted' : '' }}">
+									<rect x="{{ s.x }}" y="{{ s.y }}" width="{{ s.w }}" height="64" rx="32"/>
+									<text x="{{ s.x + s.w / 2 }}" y="{{ s.y + 40 }}" text-anchor="middle">{{ s.label }}</text>
+								</g>
+							{% endfor %}
+						</svg>
+						<div class="split split--even">
+							<ul class="plain-list">
+								<li>{{ 's15.r1'|trans }}</li>
+								<li>{{ 's15.r2'|trans }}</li>
+							</ul>
+							<ul class="plain-list">
+								<li>{{ 's15.r3'|trans }}</li>
+								<li>{{ 's15.r4'|trans }}</li>
+							</ul>
+						</div>
+						<p class="footnote footnote--rule">{{ 's15.scheduler'|trans }}</p>
+						<template data-notes>{{ 's15.notes'|trans|raw }}</template>
+					</section>
+
+<section class="slide" {{ deck.slide_attrs(19, 'concerns', 's16.title'|trans) }}>
 						<h2 class="headline">{{ 's16.title'|trans }}</h2>
 						<div class="split">
 							<div>
@@ -660,12 +661,85 @@ postFlush()  → persist queued logs, flush once</code></pre>
 						</div>
 						<template data-notes>{{ 's16.notes'|trans|raw }}</template>
 					</section>
-					<header class="stage__chrome" aria-hidden="true">
+
+<section class="slide" {{ deck.slide_attrs(20, 'decisions', 's17.title'|trans) }}>
+						<h2 class="headline">{{ 's17.title'|trans }}</h2>
+						<table class="decisions">
+							<thead>
+								<tr>
+									<th scope="col">{{ 's17.decision'|trans }}</th>
+									<th scope="col">{{ 's17.why'|trans }}</th>
+									<th scope="col">{{ 's17.cost'|trans }}</th>
+								</tr>
+							</thead>
+							<tbody>
+								{% for n in 1..6 %}
+									<tr>
+										<th scope="row">{{ ('s17.d' ~ n)|trans }}</th>
+										<td>{{ ('s17.w' ~ n)|trans }}</td>
+										<td>{{ ('s17.c' ~ n)|trans }}</td>
+									</tr>
+								{% endfor %}
+							</tbody>
+						</table>
+						<template data-notes>{{ 's17.notes'|trans|raw }}</template>
+					</section>
+
+<section class="slide" {{ deck.slide_attrs(21, 'reflection', 'revisit.title'|trans) }}>
+    <h2 class="headline">{{ 'revisit.title'|trans }}</h2>
+    <div class="values">
+        {% for n in 1..4 %}
+            <article class="value">
+                <h3>{{ ('revisit.h' ~ n)|trans }}</h3>
+                <p>{{ ('revisit.b' ~ n)|trans }}</p>
+            </article>
+        {% endfor %}
+    </div>
+    <p class="takeaway">{{ 'revisit.takeaway'|trans }}</p>
+    <template data-notes>{{ 'revisit.notes'|trans|raw }}</template>
+</section>
+
+<section class="slide" {{ deck.slide_attrs(22, 'reflection', 's18.title'|trans) }}>
+						<h2 class="headline">{{ 's18.title'|trans }}</h2>
+						<figure class="commits">
+							<figcaption>{{ 's18.chart'|trans }}</figcaption>
+							<div class="commits__plot" aria-hidden="true">
+								{% for month, count in commits %}
+									{% set m = month|split('-') %}
+									<div class="commits__col" title="{{ month }}: {{ count }}">
+										<span class="commits__bar" style="--h: {{ (count / commits_max * 100)|round(1) }}%">{% if count >= 100 %}<span class="commits__value">{{ count }}</span>{% endif %}</span>
+										<span class="commits__month">{% if m[1] in ['01', '07'] %}{{ m[1] == '01' ? ('Jan ' ~ m[0]) : 'Juli' }}{% endif %}</span>
+									</div>
+								{% endfor %}
+							</div>
+							<table class="sr-only">
+								<caption>{{ 's18.chart'|trans }}</caption>
+								{% for month, count in commits %}<tr><th scope="row">{{ month }}</th><td>{{ count }}</td></tr>{% endfor %}
+							</table>
+						</figure>
+						<ol class="milestones">
+							{% for n in 1..6 %}
+								<li><strong>{{ ('s18.m' ~ n ~ '_when')|trans }}</strong>{{ ('s18.m' ~ n)|trans }}</li>
+							{% endfor %}
+						</ol>
+						<template data-notes>{{ 's18.notes'|trans|raw }}</template>
+					</section>
+
+<section class="slide slide--close" {{ deck.slide_attrs(23, 'reflection', 'close.title'|trans) }}>
+						<div class="close__copy">
+							<h2 class="display display--md">{{ 'close.title'|trans }}</h2><p class="byline">Davis Miljantejs</p>
+						</div>
+						<div class="close__straps" aria-hidden="true">
+							{% for role in roles %}<span class="close__strap close__strap--{{ role }}"></span>{% endfor %}
+						</div>
+						<template data-notes>{{ 'close.notes'|trans|raw }}</template>
+					</section>
+<header class="stage__chrome" aria-hidden="true">
 						<span data-presentation-target="chapter"></span>
 						<span data-presentation-target="counter"></span>
 					</header>
 					<div class="stage__progress" aria-hidden="true">
-						{% for chapter in ['intro', 'architecture', 'decisions', 'reflection', 'appendix'] %}
+						{% for chapter in ['intro', 'architecture', 'concerns', 'decisions', 'reflection'] %}
 							<span class="progress__segment" data-presentation-target="progress" data-chapter="{{ chapter }}"></span>
 						{% endfor %}
 					</div>
@@ -687,8 +761,7 @@ postFlush()  → persist queued logs, flush once</code></pre>
 		</div>
 
 		<nav class="controls" aria-label="{{ 'meta.title'|trans }}">
-			<button type="button" class="control" data-action="presentation#toggleAppendix">{{ 'meta.appendix'|trans }}</button>
-<button type="button" class="control control--icon" data-action="presentation#previous" aria-label="{{ 'meta.previous'|trans }}" title="{{ 'meta.previous'|trans }}">‹</button>
+			<button type="button" class="control control--icon" data-action="presentation#previous" aria-label="{{ 'meta.previous'|trans }}" title="{{ 'meta.previous'|trans }}">‹</button>
 			<button type="button" class="control control--icon" data-action="presentation#next" aria-label="{{ 'meta.next'|trans }}" title="{{ 'meta.next'|trans }}">›</button>
 			{% if not presenter %}
 				<button type="button" class="control" data-action="presentation#openPresenter">{{ 'meta.presenter'|trans }}</button>

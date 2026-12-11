@@ -12,11 +12,9 @@ const ROLES = ['admin', 'dispatcher', 'driver', 'partner', 'agent'];
  */
 export default class extends Controller {
     static targets = ['viewport', 'stage', 'slide', 'chapter', 'counter', 'progress', 'notes', 'nextTitle', 'timer', 'lens', 'lensButton'];
-    static values = { presenter: Boolean, appendixLabel: String };
+    static values = { presenter: Boolean };
 
     connect() {
-        this.mainCount = this.slideTargets.findIndex((slide) => slide.hasAttribute('data-appendix'));
-        if (this.mainCount < 0) this.mainCount = this.slideTargets.length;
         this.index = this.indexFromHash();
         this.startedAt = Date.now();
 
@@ -57,13 +55,7 @@ export default class extends Controller {
     // Navigation
 
     next() {
-        // End the talk at the closing slide; the appendix is opened explicitly.
-        if (this.index !== this.mainCount - 1) this.goto(this.index + 1);
-    }
-
-    toggleAppendix() {
-        if (this.mainCount === this.slideTargets.length) return;
-        this.goto(this.index < this.mainCount ? this.mainCount : this.mainCount - 1);
+        this.goto(this.index + 1);
     }
 
     previous() {
@@ -84,11 +76,7 @@ export default class extends Controller {
         const slide = this.slideTargets[this.index];
         const chapter = slide.dataset.chapter;
         this.chapterTargets.forEach((el) => { el.textContent = slide.dataset.chapterLabel || ''; });
-        const inAppendix = this.index >= this.mainCount;
-        const counter = inAppendix
-            ? `${this.appendixLabelValue} ${this.index - this.mainCount + 1} / ${this.slideTargets.length - this.mainCount}`
-            : `${this.index + 1} / ${this.mainCount}`;
-        this.counterTargets.forEach((el) => { el.textContent = counter; });
+        this.counterTargets.forEach((el) => { el.textContent = `${this.index + 1} / ${last + 1}`; });
         this.progressTargets.forEach((segment) => {
             segment.classList.toggle('is-current', segment.dataset.chapter === chapter);
             segment.style.setProperty('--fill', this.chapterFill(segment.dataset.chapter));
@@ -137,14 +125,7 @@ export default class extends Controller {
                 break;
             case 'End':
                 event.preventDefault();
-                this.goto(this.index < this.mainCount ? this.mainCount - 1 : this.slideTargets.length - 1);
-                break;
-            case 'a':
-            case 'A':
-                this.toggleAppendix();
-                break;
-            case 'Escape':
-                if (this.index >= this.mainCount) this.goto(this.mainCount - 1);
+                this.goto(this.slideTargets.length - 1);
                 break;
             case 'f':
             case 'F':
@@ -225,7 +206,7 @@ export default class extends Controller {
 
     renderPresenter() {
         const current = this.slideTargets[this.index];
-        const following = this.index === this.mainCount - 1 ? null : this.slideTargets[this.index + 1];
+        const following = this.slideTargets[this.index + 1];
         const notes = current.querySelector('template[data-notes]');
 
         this.notesTargets.forEach((el) => {
