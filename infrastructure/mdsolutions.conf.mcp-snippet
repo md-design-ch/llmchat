@@ -5,7 +5,7 @@ location ^~ /book-tools/ {
     set $books_upstream llmchat_books;
     rewrite ^/book-tools/(.*)$ /$1 break;
     proxy_pass http://$books_upstream:8091;
-    proxy_set_header Host $http_host;
+    proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto https;
     proxy_http_version 1.1;
     proxy_set_header Connection "";
@@ -19,11 +19,11 @@ location ^~ /book-tools/ {
 location = /.well-known/oauth-authorization-server/book-tools {
     set $books_upstream llmchat_books;
     proxy_pass http://$books_upstream:8091/.well-known/oauth-authorization-server;
-    proxy_set_header Host $http_host;
+    proxy_set_header Host $host;
 }
 
 location = /.well-known/oauth-protected-resource/book-tools/mcp {
     set $books_upstream llmchat_books;
     proxy_pass http://$books_upstream:8091;
-    proxy_set_header Host $http_host;
+    proxy_set_header Host $host;
 }
