@@ -86,7 +86,7 @@ def test_oauth_pkce_rotation_replay_and_revocation(server):
                                                 "Accept": "application/json, text/event-stream"},
                                json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         assert response.status_code == 200, response.text
-        assert len(response.json()["result"]["tools"]) == 4
+        assert len(response.json()["result"]["tools"]) == 5
         # Tokens survive service restart; tokens are stored by digest, not plaintext.
         restarted = BooksOAuthProvider(Store(server.provider.store.path), server.PUBLIC_URL, server.CHAT_URL, server.provider.secret)
         assert run(restarted.load_access_token(tokens["access_token"])).subject == "7"
@@ -123,7 +123,7 @@ def test_tools_are_authenticated_and_read_only(server):
     with pytest.raises(ValueError, match="Authentication required"):
         server.current_user_id()
     tools = run(server.mcp.list_tools())
-    assert {tool.name for tool in tools} == {"list_books", "get_book_outline", "search", "fetch"}
+    assert {tool.name for tool in tools} == {"list_categories", "list_books", "get_book_outline", "search", "fetch"}
     for tool in tools:
         assert tool.annotations.readOnlyHint
         assert "user_id" not in tool.inputSchema["properties"]
@@ -160,3 +160,62 @@ def test_fetch_pagination_reports_incomplete_content(server, monkeypatch):
     assert len(result["pages"]) == 1 and result["incomplete"]
     assert result["next_id"] == "book:42:pages:2-2"
     assert not server.fetch(result["next_id"])["incomplete"]
+
+
+class RecordingDB:
+    """Answers queries in order and records them, so tests can check ownership scoping."""
+    def __init__(self, answers):
+        self.answers, self.queries = list(answers), []
+    def __call__(self): return self
+    def __enter__(self): return self
+    def __exit__(self, *args): pass
+    def execute(self, query, params):
+        self.queries.append((query, params))
+        self.current = self.answers.pop(0)
+        return self
+    def fetchone(self): return self.current
+    def fetchall(self): return self.current
+
+
+def test_unknown_or_foreign_category_is_rejected(server, monkeypatch):
+    db = RecordingDB([None])
+    monkeypatch.setattr(server, "current_user_id", lambda: 7)
+    monkeypatch.setattr(server, "database", db)
+    with pytest.raises(ValueError, match="Unknown category"):
+        server.list_books(category="Statistics")
+    query, params = db.queries[0]
+    assert "owner_id=%s" in query and params[0] == 7
+
+
+def test_search_is_scoped_to_the_category_books(server, monkeypatch):
+    db = RecordingDB([{"id": 3, "name": "Statistics"}, [{"id": 11}, {"id": 12}],
+                      {"id": 12, "title": "Stats book"}])
+    sent = {}
+
+    class Client:
+        def __init__(self, **kwargs): pass
+        def __enter__(self): return self
+        def __exit__(self, *args): pass
+        def post(self, url, json):
+            sent.update(json)
+            class R:
+                def raise_for_status(self): pass
+                def json(self): return {"results": [{"document_id": 12, "page": 4, "content": "mean"}]}
+            return R()
+
+    monkeypatch.setattr(server, "current_user_id", lambda: 7)
+    monkeypatch.setattr(server, "database", db)
+    monkeypatch.setattr(server.httpx, "Client", Client)
+    result = server.search("average", category="statistics")
+    assert sent["document_ids"] == [11, 12] and sent["user_id"] == 7
+    assert result["results"][0]["id"] == "book:12:pages:4-4"
+    assert db.queries[1][1] == (3, 7)
+
+
+def test_search_in_empty_category_returns_nothing_without_searching_everything(server, monkeypatch):
+    db = RecordingDB([{"id": 3, "name": "Statistics"}, []])
+    monkeypatch.setattr(server, "current_user_id", lambda: 7)
+    monkeypatch.setattr(server, "database", db)
+    monkeypatch.setattr(server.httpx, "Client", lambda **kwargs: pytest.fail("RAG must not be called"))
+    result = server.search("average", category="Statistics")
+    assert result["results"] == [] and "no indexed books" in result["note"]

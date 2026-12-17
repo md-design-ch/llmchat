@@ -83,8 +83,9 @@ Store that token in the client's secret store and send it as
 
 | Tool | Usage |
 | --- | --- |
-| `list_books` | Discover books; follow `next_offset` for libraries larger than one page. |
-| `search` | Find passages across the library, or restrict by `document_id`. |
+| `list_categories` | The user's categories (e.g. one per class) with their book counts. |
+| `list_books` | Discover books and their categories; pass `category` to list one category; follow `next_offset` for libraries larger than one page. |
+| `search` | Find passages across the library, or restrict by `document_id` or `category` (name or ID). |
 | `get_book_outline` | Find chapters and their complete PDF page spans. |
 | `fetch` | Read `book:12:pages:40-45`; request at most 20 pages at a time. |
 
@@ -98,7 +99,8 @@ website. Search errors are surfaced to the agent rather than treated as no match
 
 Suggested agent instructions:
 
-> Search my books before answering questions about their content. Read the relevant
+> My books are grouped into categories, one per class. When I name a class, search
+> only that category. Search my books before answering questions about their content. Read the relevant
 > passages, cite the book and PDF page, and distinguish what the books say from
 > additional explanation. Say when the retrieved material is insufficient.
 

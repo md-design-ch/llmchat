@@ -30,6 +30,8 @@ class SearchRequest(BaseModel):
     user_id: int
     limit: int = Field(default=6, ge=1, le=20)
     document_id: int | None = None
+    # Restricts free-text retrieval to these documents (e.g. one category); the owner check still applies.
+    document_ids: list[int] | None = Field(default=None, max_length=1000)
     page_start: int | None = Field(default=None, ge=1)
     page_end: int | None = Field(default=None, ge=1)
     chapter: str | None = Field(default=None, max_length=32)
@@ -773,14 +775,17 @@ def search(request: SearchRequest):
 
         vector = app.state.embedder.encode(normalize_text(request.query), normalize_embeddings=True)
         scope = owned_document(connection, request.user_id, request.document_id)
+        ids = request.document_ids
+        if ids is not None and not ids:
+            return {"results": []}
         collected: dict[int, dict] = {}
 
         if request.visual or request.figure is not None:
             visuals = connection.execute(
                 f"SELECT {CHUNK_COLUMNS},1-(embedding <=> %s) AS score FROM document_chunk "
-                "WHERE user_id=%s AND (%s::int IS NULL OR document_id=%s) AND image_id IS NOT NULL "
+                "WHERE user_id=%s AND (%s::int IS NULL OR document_id=%s) AND (%s::int[] IS NULL OR document_id=ANY(%s::int[])) AND image_id IS NOT NULL "
                 "ORDER BY embedding <=> %s LIMIT %s",
-                (vector, request.user_id, scope, scope, vector, max(1, request.limit // 2)),
+                (vector, request.user_id, scope, scope, ids, ids, vector, max(1, request.limit // 2)),
             ).fetchall()
             for row in visuals:
                 collected[row[0]] = as_result(row, row[11], "figure", "visual")
@@ -788,9 +793,9 @@ def search(request: SearchRequest):
         if request.term:
             lexical = connection.execute(
                 f"SELECT {CHUNK_COLUMNS},1-(embedding <=> %s) AS score FROM document_chunk "
-                "WHERE user_id=%s AND (%s::int IS NULL OR document_id=%s) AND content ILIKE %s "
+                "WHERE user_id=%s AND (%s::int IS NULL OR document_id=%s) AND (%s::int[] IS NULL OR document_id=ANY(%s::int[])) AND content ILIKE %s "
                 "ORDER BY (coalesce(chapter_title,'') ~* %s) DESC, embedding <=> %s LIMIT %s",
-                (vector, request.user_id, scope, scope, f"%{normalize_text(request.term)}%",
+                (vector, request.user_id, scope, scope, ids, ids, f"%{normalize_text(request.term)}%",
                  DEFINITION_CHAPTER_PATTERN, vector, request.limit),
             ).fetchall()
             for row in lexical:
@@ -800,9 +805,9 @@ def search(request: SearchRequest):
             retrieval = "definition" if request.term else "semantic"
             semantic = connection.execute(
                 f"SELECT {CHUNK_COLUMNS},1-(embedding <=> %s) AS score FROM document_chunk "
-                "WHERE user_id=%s AND (%s::int IS NULL OR document_id=%s) "
+                "WHERE user_id=%s AND (%s::int IS NULL OR document_id=%s) AND (%s::int[] IS NULL OR document_id=ANY(%s::int[])) "
                 "ORDER BY embedding <=> %s LIMIT %s",
-                (vector, request.user_id, scope, scope, vector, request.limit),
+                (vector, request.user_id, scope, scope, ids, ids, vector, request.limit),
             ).fetchall()
             for row in semantic:
                 if len(collected) >= request.limit:

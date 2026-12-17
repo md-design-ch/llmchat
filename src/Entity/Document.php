@@ -1,6 +1,8 @@
 <?php
 namespace App\Entity;
 
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
@@ -17,7 +19,14 @@ class Document
     /** The cover bytes live in an unmapped column; they are streamed by CoverController, never hydrated. */
     #[ORM\Column(length: 64, nullable: true)] private ?string $coverMime = null;
     #[ORM\Column] private \DateTimeImmutable $createdAt;
-    public function __construct(User $owner, string $originalName, string $storedName) { $this->owner = $owner; $this->originalName = $originalName; $this->storedName = $storedName; $this->createdAt = new \DateTimeImmutable(); }
+    /** @var Collection<int, Category> */
+    #[ORM\ManyToMany(targetEntity: Category::class)]
+    #[ORM\JoinTable(name: 'document_category')]
+    #[ORM\JoinColumn(onDelete: 'CASCADE')]
+    #[ORM\InverseJoinColumn(onDelete: 'CASCADE')]
+    #[ORM\OrderBy(['name' => 'ASC'])]
+    private Collection $categories;
+    public function __construct(User $owner, string $originalName, string $storedName) { $this->owner = $owner; $this->originalName = $originalName; $this->storedName = $storedName; $this->createdAt = new \DateTimeImmutable(); $this->categories = new ArrayCollection(); }
     public function getId(): ?int { return $this->id; }
     public function getOwner(): User { return $this->owner; }
     public function getOriginalName(): string { return $this->originalName; }
@@ -35,4 +44,17 @@ class Document
     /** What to call this book in lists and in chat: the user's name, else the printed title, else the filename. */
     public function getLabel(): string { return $this->displayName ?? $this->bookTitle ?? $this->originalName; }
     public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
+    /** @return Collection<int, Category> */
+    public function getCategories(): Collection { return $this->categories; }
+    public function hasCategory(Category $category): bool { return $this->categories->contains($category); }
+    /** @param iterable<Category> $categories */
+    public function setCategories(iterable $categories): self
+    {
+        $this->categories->clear();
+        foreach ($categories as $category) {
+            $this->categories->add($category);
+        }
+
+        return $this;
+    }
 }

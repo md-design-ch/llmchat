@@ -15,6 +15,45 @@
   .rename-form input{padding:7px 9px;font-size:13px;min-width:0}
   .rename-form button{padding:7px 11px;font-size:12px;min-height:0;white-space:nowrap}
 
+  /* Categories: filter chips, management panel, per-book tags and their editor. */
+  .category-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:34px 0 0}
+  .chip{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font-size:13px;font-weight:700;transition:background 150ms ease,color 150ms ease,border-color 150ms ease}
+  .chip:hover{background:var(--surface-hover);color:var(--text)}
+  .chip.active{border-color:var(--accent);background:var(--accent);color:var(--accent-text)}
+  .chip-count{font-size:11px;opacity:.7}
+  .chip.muted-chip{border-style:dashed}
+  .library-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+  .search-form{display:flex;gap:6px;flex:1;min-width:220px;max-width:420px}
+  .search-form input{padding:8px 12px;font-size:13px}
+  .search-form button{min-height:0;padding:7px 13px;font-size:12px}
+  details.manage{position:relative}
+  details.manage>summary,details.tag-editor>summary{list-style:none;cursor:pointer}
+  details.manage>summary::-webkit-details-marker,details.tag-editor>summary::-webkit-details-marker{display:none}
+  .summary-button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font-size:12px;font-weight:750}
+  .summary-button:hover{background:var(--surface-hover)}
+  .manage-panel{margin-top:10px;padding:18px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--panel);box-shadow:var(--shadow);display:grid;gap:14px;width:min(560px,calc(100vw - 36px))}
+  .manage-panel h3{margin:0;font-size:15px}
+  .inline-form{display:flex;gap:6px;align-items:center}
+  .inline-form input{padding:7px 9px;font-size:13px;min-width:0;flex:1}
+  .inline-form button{min-height:0;padding:7px 11px;font-size:12px;white-space:nowrap}
+  .category-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+  .category-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+  .category-list .danger{min-height:0;padding:6px 10px;font-size:12px}
+  .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+  .tag{display:inline-flex;align-items:center;min-height:22px;padding:2px 9px;border:1px solid var(--line-strong);border-radius:999px;font-size:11px;font-weight:700;color:var(--muted)}
+  .tag:hover{color:var(--text);background:var(--surface)}
+  .actions-cell{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+  details.tag-editor{position:relative}
+  .tag-editor-panel{position:absolute;right:0;z-index:15;top:calc(100% + 6px);width:260px;padding:14px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg-soft);box-shadow:var(--shadow);display:grid;gap:10px;text-align:left}
+  .check-list{display:grid;gap:4px;max-height:220px;overflow:auto}
+  .check{display:flex;align-items:center;gap:8px;padding:4px 2px;font-weight:600;color:var(--text);cursor:pointer}
+  .check input{width:16px;height:16px;padding:0;margin:0;flex:0 0 16px;accent-color:var(--accent)}
+  .tag-editor-panel input[type=text]{padding:7px 9px;font-size:13px}
+  .tag-editor-panel button{min-height:0;padding:8px 12px;font-size:12px}
+  .upload-categories{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+  .upload-categories .check{font-size:13px}
+  .delete-form{display:inline-flex}
+
   @media(max-width:900px){.library-intro{grid-template-columns:1fr;gap:22px;align-items:start}}
   @media(max-width:760px){
     .library-intro{margin-bottom:22px}.library-intro h1{font-size:1.9rem}
@@ -34,47 +73,139 @@
     td[data-label="Status"]{grid-area:status;align-self:center}
     td[data-label="Actions"]{grid-area:action;align-self:center;justify-self:end}
     .rename-form input{flex:1}
+    .tag-editor-panel{right:auto;left:auto;position:fixed;inset:auto 12px 96px 12px;width:auto}
+    .search-form{max-width:none}
     .empty-row{display:block}.empty-documents{padding:28px!important}.empty-documents::before{display:none}
   }
 
 </style>
 {% endblock %}
 {% block body %}
+{% set return_fields %}<input type="hidden" name="return_category" value="{{ filter_param }}"><input type="hidden" name="return_q" value="{{ query }}">{% endset %}
 <div class="content">
-  <section class="library-intro"><div><p class="eyebrow">Knowledge library</p><h1>Teach the assistant</h1></div><p class="muted">Upload text PDFs or scanned, illustrated school books. Each page is securely processed, indexed, and made available to your private assistant.</p></section>
+  <section class="library-intro"><div><p class="eyebrow">Knowledge library</p><h1>Your books</h1></div><p class="muted">Upload text PDFs or scanned, illustrated school books. Each page is processed and indexed, then available to ChatGPT or Claude through your Study Books connector. Group books into categories, such as a class, to browse them and to point the assistant at one subject.</p></section>
   {% for type,messages in app.flashes %}{% for message in messages %}<div class="flash {{ type }}" role="status">{{ message }}</div>{% endfor %}{% endfor %}
   <form class="upload-card" action="{{ path('library_upload') }}" method="post" enctype="multipart/form-data">
     <label class="file-field">PDF book · max 100 MB<input type="file" name="pdf" accept="application/pdf,.pdf" required></label>
-    <label class="file-field">Name <span class="muted">· optional, how you will refer to it in chat</span><input type="text" name="name" maxlength="120" placeholder="e.g. Krcmar" autocomplete="off"></label>
+    <label class="file-field">Name <span class="muted">· optional, how you will refer to it</span><input type="text" name="name" maxlength="120" placeholder="e.g. Krcmar" autocomplete="off"></label>
     <input type="hidden" name="_token" value="{{ csrf_token('upload-pdf') }}">
     <button><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 15v4h14v-4"/></svg>Upload book</button>
+    {% if categories is not empty %}
+      <fieldset class="upload-categories" style="border:0;padding:0;margin:0"><legend class="muted" style="float:left;margin-right:6px;font-size:13px;font-weight:700">Categories</legend>
+        {% for category in categories %}<label class="check"><input type="checkbox" name="categories[]" value="{{ category.id }}" {{ filter is same as(category) ? 'checked' }}>{{ category.name }}</label>{% endfor %}
+      </fieldset>
+    {% endif %}
   </form>
-  <div class="documents-heading"><h2>Documents</h2><span class="document-count">{{ documents|length }} {{ documents|length == 1 ? 'book' : 'books' }}</span></div>
+
+  <nav class="category-bar" aria-label="Browse by category">
+    <a class="chip {{ filter is null ? 'active' }}" href="{{ path('library_index', query ? {q: query} : {}) }}" {{ filter is null ? 'aria-current="page"' }}>All <span class="chip-count">{{ total_count }}</span></a>
+    {% for category in categories %}
+      <a class="chip {{ filter is same as(category) ? 'active' }}" href="{{ path('library_index', {category: category.id}|merge(query ? {q: query} : {})) }}" {{ filter is same as(category) ? 'aria-current="page"' }}>{{ category.name }} <span class="chip-count">{{ category_counts[category.id] ?? 0 }}</span></a>
+    {% endfor %}
+    {% if categories is not empty %}
+      <a class="chip muted-chip {{ filter_param == 'none' ? 'active' }}" href="{{ path('library_index', {category: 'none'}|merge(query ? {q: query} : {})) }}" {{ filter_param == 'none' ? 'aria-current="page"' }}>Uncategorized <span class="chip-count">{{ uncategorized_count }}</span></a>
+    {% endif %}
+  </nav>
+
+  <div class="library-tools">
+    <form class="search-form" action="{{ path('library_index') }}" method="get" role="search">
+      {% if filter_param %}<input type="hidden" name="category" value="{{ filter_param }}">{% endif %}
+      <input type="search" name="q" value="{{ query }}" maxlength="100" placeholder="Find a book by name, title or file" aria-label="Find a book">
+      <button class="secondary" type="submit">Find</button>
+    </form>
+    <details class="manage" {{ categories is empty ? 'open' }}>
+      <summary class="summary-button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8ZM7.5 7.5h.01"/></svg>Manage categories</summary>
+      <div class="manage-panel">
+        <form class="inline-form" action="{{ path('library_category_create') }}" method="post">
+          <input type="hidden" name="_token" value="{{ csrf_token('category-create') }}">
+          <input type="text" name="name" maxlength="60" required placeholder="New category, e.g. Statistics · HS26" aria-label="New category name" autocomplete="off">
+          <button type="submit">Create</button>
+        </form>
+        {% if categories is not empty %}
+          <ul class="category-list">
+          {% for category in categories %}
+            <li>
+              <form class="inline-form" action="{{ path('library_category_rename', {id: category.id}) }}" method="post">
+                <input type="hidden" name="_token" value="{{ csrf_token('category-rename-' ~ category.id) }}">
+                <input type="text" name="name" maxlength="60" required value="{{ category.name }}" aria-label="Name of category {{ category.name }}" autocomplete="off">
+                <button class="secondary" type="submit">Rename</button>
+              </form>
+              <form action="{{ path('library_category_delete', {id: category.id}) }}" method="post" onsubmit="return confirm('Delete the category “{{ category.name|e('js') }}”? Its books stay in your library.')">
+                <input type="hidden" name="_token" value="{{ csrf_token('category-delete-' ~ category.id) }}">
+                <button class="danger" type="submit">Delete</button>
+              </form>
+            </li>
+          {% endfor %}
+          </ul>
+        {% else %}
+          <p class="muted" style="margin:0;font-size:13px">No categories yet. Create one per class or subject, then add books with each book's Categories button.</p>
+        {% endif %}
+      </div>
+    </details>
+  </div>
+
+  <div class="documents-heading"><h2>{{ filter is null ? 'All books' : (filter_param == 'none' ? 'Uncategorized' : filter.name) }}{% if query %} <span class="muted" style="font-size:14px">· “{{ query }}”</span>{% endif %}</h2><span class="document-count">{{ documents|length }} {{ documents|length == 1 ? 'book' : 'books' }}</span></div>
   <div class="document-table-wrap">
     <table>
-      <thead><tr><th class="cover-col">Cover</th><th>Name</th><th>Title</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead>
+      <thead><tr><th class="cover-col">Cover</th><th>Name</th><th>Title &amp; categories</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead>
       <tbody>
       {% for document in documents %}
         <tr>
           <td data-label="Cover" class="cover-col">{% if document.hasCover %}<img class="book-cover" src="{{ path('library_cover',{id:document.id}) }}" alt="Cover of {{ document.label }}" loading="lazy">{% else %}<span class="book-cover placeholder" aria-hidden="true">PDF</span>{% endif %}</td>
           <td data-label="Name">
             <form class="rename-form" action="{{ path('library_rename',{id:document.id}) }}" method="post">
-              <input type="hidden" name="_token" value="{{ csrf_token('rename-document-' ~ document.id) }}">
+              <input type="hidden" name="_token" value="{{ csrf_token('rename-document-' ~ document.id) }}">{{ return_fields }}
               <input type="text" name="name" maxlength="120" value="{{ document.displayName }}" placeholder="{{ document.bookTitle ?? document.originalName }}" aria-label="Name for this book" autocomplete="off">
               <button class="secondary" type="submit">Save</button>
             </form>
             <div class="document-date">{{ document.createdAt|date('d M Y · H:i') }}</div>
           </td>
-          <td data-label="Title"><div class="document-title">{{ document.bookTitle ?? '—' }}</div><div class="document-file" title="{{ document.originalName }}">{{ document.originalName }}</div></td>
+          <td data-label="Title">
+            <div class="document-title">{{ document.bookTitle ?? '—' }}</div><div class="document-file" title="{{ document.originalName }}">{{ document.originalName }}</div>
+            {% if document.categories is not empty %}<div class="tags">{% for category in document.categories %}<a class="tag" href="{{ path('library_index', {category: category.id}) }}">{{ category.name }}</a>{% endfor %}</div>{% endif %}
+          </td>
           <td data-label="Status"><span class="badge">{{ document.status }}</span>{% if document.error %}<div class="status-note" title="{{ document.error }}">Processing error</div>{% endif %}</td>
-          <td data-label="Actions"><form class="delete-form" action="{{ path('library_delete',{id:document.id}) }}" method="post" onsubmit="return confirm('Delete this book, its extracted context and its uploaded PDF?')"><input type="hidden" name="_token" value="{{ csrf_token('delete-document-' ~ document.id) }}"><button class="danger" type="submit">Delete</button></form></td>
+          <td data-label="Actions"><div class="actions-cell">
+            <details class="tag-editor">
+              <summary class="summary-button" aria-label="Categories for {{ document.label }}">Categories</summary>
+              <form class="tag-editor-panel" action="{{ path('library_assign_categories',{id:document.id}) }}" method="post">
+                <input type="hidden" name="_token" value="{{ csrf_token('document-categories-' ~ document.id) }}">{{ return_fields }}
+                {% if categories is not empty %}
+                  <div class="check-list">{% for category in categories %}<label class="check"><input type="checkbox" name="categories[]" value="{{ category.id }}" {{ document.hasCategory(category) ? 'checked' }}>{{ category.name }}</label>{% endfor %}</div>
+                {% endif %}
+                <input type="text" name="new_category" maxlength="60" placeholder="{{ categories is empty ? 'Create a category, e.g. Statistics' : 'Or add a new category' }}" aria-label="New category for this book" autocomplete="off">
+                <button type="submit">Save categories</button>
+              </form>
+            </details>
+            <form class="delete-form" action="{{ path('library_delete',{id:document.id}) }}" method="post" onsubmit="return confirm('Delete this book, its extracted context and its uploaded PDF?')"><input type="hidden" name="_token" value="{{ csrf_token('delete-document-' ~ document.id) }}">{{ return_fields }}<button class="danger" type="submit">Delete</button></form>
+          </div></td>
         </tr>
       {% else %}
-        <tr class="empty-row"><td colspan="5" class="muted empty-documents">No books uploaded yet. Add a PDF to build your library.</td></tr>
+        <tr class="empty-row"><td colspan="5" class="muted empty-documents">
+          {% if query %}No books match “{{ query }}”{{ filter is not null ? ' in this view' }}.
+          {% elseif filter_param == 'none' %}Every book has a category.
+          {% elseif filter is not null %}No books in “{{ filter.name }}” yet. Open a book's Categories button in <a href="{{ path('library_index') }}" style="text-decoration:underline">All books</a> to add it.
+          {% else %}No books uploaded yet. Add a PDF to build your library.{% endif %}
+        </td></tr>
       {% endfor %}
       </tbody>
     </table>
   </div>
 </div>
-{% if has_pending %}<script>window.setTimeout(()=>window.location.reload(),4000);</script>{% endif %}
+{% if has_pending %}<script>
+  // Refresh while books are processing, but never under someone who is typing or choosing categories.
+  window.setInterval(() => {
+    const busy = document.querySelector('details.tag-editor[open], details.manage[open] input:focus') || (document.activeElement && document.activeElement.matches('input,textarea'));
+    if (!busy) window.location.reload();
+  }, 4000);
+</script>{% endif %}
+<script>
+  // Only one category editor open at a time; Escape or a click outside closes it.
+  document.addEventListener('click', (event) => {
+    document.querySelectorAll('details.tag-editor[open]').forEach((d) => { if (!d.contains(event.target)) d.open = false; });
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') document.querySelectorAll('details.tag-editor[open]').forEach((d) => { d.open = false; d.querySelector('summary').focus(); });
+  });
+</script>
 {% endblock %}

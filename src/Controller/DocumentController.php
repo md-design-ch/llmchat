@@ -1,9 +1,11 @@
 <?php
 namespace App\Controller;
 
+use App\Entity\Category;
 use App\Entity\Document;
 use App\Entity\User;
 use App\Message\IngestDocument;
+use App\Repository\CategoryRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -11,19 +13,55 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
 
 class DocumentController extends AbstractController
 {
     #[Route('/chat/library', name: 'library_index', methods: ['GET'])]
-    public function index(EntityManagerInterface $em): Response
+    public function index(Request $request, EntityManagerInterface $em, CategoryRepository $categoryRepository): Response
     {
-        $documents = $em->getRepository(Document::class)->findBy(['owner' => $this->getUser()], ['createdAt' => 'DESC']);
-        $hasPending = array_any($documents, static fn (Document $document): bool => in_array($document->getStatus(), ['queued', 'processing'], true));
+        /** @var User $user */
+        $user = $this->getUser();
+        $categories = $categoryRepository->forOwner($user);
+        $filter = $this->filterFromRequest($request->query->get('category'), $categories);
+        $query = mb_substr(trim((string) $request->query->get('q')), 0, 100);
 
-        return $this->render('library/index.html.twig', ['documents' => $documents, 'has_pending' => $hasPending]);
+        $qb = $em->getRepository(Document::class)->createQueryBuilder('d')
+            ->where('d.owner = :owner')->setParameter('owner', $user)
+            ->orderBy('d.createdAt', 'DESC');
+        if ($filter instanceof Category) {
+            $qb->andWhere(':category MEMBER OF d.categories')->setParameter('category', $filter);
+        } elseif ($filter === 'none') {
+            $qb->andWhere('d.categories IS EMPTY');
+        }
+        if ($query !== '') {
+            $qb->andWhere('LOWER(d.originalName) LIKE :q OR LOWER(d.displayName) LIKE :q OR LOWER(d.bookTitle) LIKE :q')
+                ->setParameter('q', '%'.addcslashes(mb_strtolower($query), '%_\\').'%');
+        }
+        /** @var list<Document> $documents */
+        $documents = $qb->getQuery()->getResult();
+
+        $counts = $em->createQuery(
+            'SELECT COUNT(d.id) AS total, SUM(CASE WHEN d.categories IS EMPTY THEN 1 ELSE 0 END) AS uncategorized, '
+            ."SUM(CASE WHEN d.status IN ('queued', 'processing') THEN 1 ELSE 0 END) AS pending "
+            .'FROM '.Document::class.' d WHERE d.owner = :owner'
+        )->setParameter('owner', $user)->getSingleResult();
+
+        return $this->render('library/index.html.twig', [
+            'documents' => $documents,
+            'has_pending' => (int) $counts['pending'] > 0,
+            'categories' => $categories,
+            'category_counts' => $categoryRepository->bookCounts($user),
+            'total_count' => (int) $counts['total'],
+            'uncategorized_count' => (int) $counts['uncategorized'],
+            'filter' => $filter,
+            'filter_param' => $filter instanceof Category ? $filter->getId() : $filter,
+            'query' => $query,
+        ]);
     }
+
     #[Route('/chat/library/upload', name: 'library_upload', methods: ['POST'])]
-    public function upload(Request $request, EntityManagerInterface $em, MessageBusInterface $bus, string $uploadDir): Response
+    public function upload(Request $request, EntityManagerInterface $em, MessageBusInterface $bus, CategoryRepository $categoryRepository, string $uploadDir): Response
     {
         if (!$this->isCsrfTokenValid('upload-pdf', (string) $request->request->get('_token'))) throw $this->createAccessDeniedException();
         $file = $request->files->get('pdf');
@@ -35,6 +73,7 @@ class DocumentController extends AbstractController
         if ($name !== '') {
             $document->setDisplayName(mb_substr($name, 0, 120));
         }
+        $document->setCategories($categoryRepository->ownedByIds($user, $request->request->all('categories')));
         $em->persist($document); $em->flush();
         try {
             $bus->dispatch(new IngestDocument((int) $document->getId()));
@@ -65,7 +104,49 @@ class DocumentController extends AbstractController
         $em->flush();
         $this->addFlash('success', $name === '' ? 'Name cleared.' : sprintf('Book renamed to “%s”.', $document->getDisplayName()));
 
-        return $this->redirectToRoute('library_index');
+        return $this->redirectToRoute('library_index', $this->returnParameters($request));
+    }
+
+    #[Route('/chat/library/{id}/categories', name: 'library_assign_categories', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
+    public function assignCategories(Document $document, Request $request, EntityManagerInterface $em, CategoryRepository $categoryRepository): Response
+    {
+        /** @var User $user */
+        $user = $this->getUser();
+        if ($document->getOwner()->getId() !== $user->getId()) {
+            throw $this->createNotFoundException();
+        }
+        if (!$this->isCsrfTokenValid('document-categories-'.$document->getId(), (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $selected = $categoryRepository->ownedByIds($user, $request->request->all('categories'));
+        // A new category can be created right from the book, without leaving the list.
+        $newName = trim((string) $request->request->get('new_category'));
+        if ($newName !== '') {
+            $name = CategoryRepository::normalizeName($newName);
+            if ($name === null) {
+                $this->addFlash('error', sprintf('Category names can have up to %d characters.', Category::MAX_NAME));
+
+                return $this->redirectToRoute('library_index', $this->returnParameters($request));
+            }
+            $category = $categoryRepository->findOwnedByName($user, $name);
+            if ($category === null) {
+                $category = new Category($user, $name);
+                $em->persist($category);
+            }
+            if (!in_array($category, $selected, true)) {
+                $selected[] = $category;
+            }
+        }
+
+        $document->setCategories($selected);
+        $em->flush();
+        $names = array_map(static fn (Category $category): string => $category->getName(), $selected);
+        $this->addFlash('success', $names === []
+            ? sprintf('“%s” now has no category.', $document->getLabel())
+            : sprintf('“%s” is now in: %s.', $document->getLabel(), implode(', ', $names)));
+
+        return $this->redirectToRoute('library_index', $this->returnParameters($request));
     }
 
     #[Route('/chat/library/{id}/delete', name: 'library_delete', methods: ['POST'])]
@@ -96,6 +177,41 @@ class DocumentController extends AbstractController
             $this->addFlash('error', 'Book and extracted chunks deleted, but the uploaded PDF could not be removed from storage.');
         }
 
-        return $this->redirectToRoute('library_index');
+        return $this->redirectToRoute('library_index', $this->returnParameters($request));
+    }
+
+    /**
+     * The active filter: a Category, 'none' for uncategorized books, or null for all books.
+     *
+     * @param list<Category> $categories the owner's categories; IDs outside them show all books
+     */
+    private function filterFromRequest(mixed $value, array $categories): Category|string|null
+    {
+        if ($value === 'none') {
+            return 'none';
+        }
+        foreach ($categories as $category) {
+            if (is_scalar($value) && (string) $category->getId() === (string) $value) {
+                return $category;
+            }
+        }
+
+        return null;
+    }
+
+    /** Keeps the list on the category and search the user was looking at after a form post. */
+    private function returnParameters(Request $request): array
+    {
+        $parameters = [];
+        $category = (string) $request->request->get('return_category');
+        if ($category === 'none' || ctype_digit($category)) {
+            $parameters['category'] = $category;
+        }
+        $query = mb_substr(trim((string) $request->request->get('return_q')), 0, 100);
+        if ($query !== '') {
+            $parameters['q'] = $query;
+        }
+
+        return $parameters;
     }
 }
